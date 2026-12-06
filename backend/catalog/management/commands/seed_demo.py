@@ -12,10 +12,42 @@ from shipping.models import ShippingZone
 
 
 from ._fabric import fabric_image
+from ._stock_photos import PRODUCT_PHOTOS, fetch_jpeg
 
 
 def swatch(color, name, seed=0, detail=False):
     return ContentFile(fabric_image(color, seed=seed, detail=detail), name=name)
+
+
+def attach_photos(product, slug, title, color, hex_c, *, force: bool):
+    """Prefer real garment photos; fall back to fabric swatches if download fails."""
+    if force:
+        for old in product.images.all():
+            old.image.delete(save=False)
+            old.delete()
+    if product.images.exists():
+        return
+
+    urls = PRODUCT_PHOTOS.get(slug)
+    saved = False
+    if urls:
+        try:
+            primary, detail = urls
+            img = ProductImage(product=product, alt=f"{title} — front", is_primary=True, sort_order=0)
+            img.image.save(f"{slug}.jpg", fetch_jpeg(primary, f"{slug}.jpg"), save=True)
+            img2 = ProductImage(product=product, alt=f"{title} — detail", is_primary=False, sort_order=1)
+            img2.image.save(f"{slug}-detail.jpg", fetch_jpeg(detail, f"{slug}-detail.jpg"), save=True)
+            saved = True
+        except Exception as exc:  # noqa: BLE001 — demo seed must continue
+            product.images.all().delete()
+            print(f"  stock photo failed for {slug}: {exc}")
+
+    if not saved:
+        seed = sum(map(ord, slug))
+        img = ProductImage(product=product, alt=f"{title} in {color}", is_primary=True, sort_order=0)
+        img.image.save(f"{slug}.jpg", swatch(hex_c, f"{slug}.jpg", seed), save=True)
+        img2 = ProductImage(product=product, alt=f"{title} fabric detail", is_primary=False, sort_order=1)
+        img2.image.save(f"{slug}-detail.jpg", swatch(hex_c, f"{slug}-detail.jpg", seed, True), save=True)
 
 
 class Command(BaseCommand):
@@ -25,7 +57,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--refresh-images",
             action="store_true",
-            help="Regenerate product images (replaces old flat-colour placeholders).",
+            help="Replace product images with free stock garment photos (Pexels/Unsplash).",
         )
         parser.add_argument(
             "--no-orders", action="store_true", help="Skip creating demo orders for the dashboard."
@@ -134,16 +166,9 @@ class Command(BaseCommand):
                     },
                 )
 
-            if options.get("refresh_images"):
-                for old in p.images.all():
-                    old.image.delete(save=False)
-                    old.delete()
-            if not p.images.exists():
-                seed = sum(map(ord, slug))
-                img = ProductImage(product=p, alt=f"{title} in {color}", is_primary=True, sort_order=0)
-                img.image.save(f"{slug}.jpg", swatch(hex_c, f"{slug}.jpg", seed), save=True)
-                img2 = ProductImage(product=p, alt=f"{title} fabric detail", is_primary=False, sort_order=1)
-                img2.image.save(f"{slug}-detail.jpg", swatch(hex_c, f"{slug}-detail.jpg", seed, True), save=True)
+            attach_photos(
+                p, slug, title, color, hex_c, force=bool(options.get("refresh_images"))
+            )
 
         Page.objects.update_or_create(
             slug="size-guide",
