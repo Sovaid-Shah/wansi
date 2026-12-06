@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import type { ProductCard as ProductCardType } from "@/lib/api";
 import { discountPercent } from "@/lib/format";
 import { useShop } from "@/lib/shop";
@@ -11,7 +12,7 @@ import { Price } from "./Price";
 export function ProductCard({
   product,
   priority = false,
-  sizes = "(max-width:768px) 50vw, 25vw",
+  sizes = "(max-width:768px) 50vw, (max-width:1200px) 33vw, 25vw",
 }: {
   product: ProductCardType;
   priority?: boolean;
@@ -20,9 +21,16 @@ export function ProductCard({
   const { isWished, toggleWish } = useShop();
   const wished = isWished(product.slug);
   const off = discountPercent(product.price, product.compare_at_price);
+  // Hover swap image only mounts after first hover — halves PLP image requests.
+  const [hoverReady, setHoverReady] = useState(false);
 
   return (
-    <div className="group relative">
+    <div
+      className="group relative"
+      onMouseEnter={() => {
+        if (product.secondary_image) setHoverReady(true);
+      }}
+    >
       <Link href={`/products/${product.slug}`} className="block cursor-pointer" prefetch={false}>
         <div className="relative aspect-[3/4] overflow-hidden bg-sand">
           {product.primary_image ? (
@@ -32,16 +40,20 @@ export function ProductCard({
                 alt={product.title}
                 fill
                 sizes={sizes}
+                quality={70}
                 priority={priority}
+                loading={priority ? "eager" : "lazy"}
                 className="object-cover transition duration-700 ease-[var(--ease-soft)] group-hover:scale-[1.03]"
               />
-              {product.secondary_image && (
+              {hoverReady && product.secondary_image && (
                 <Image
                   src={product.secondary_image}
                   alt=""
                   aria-hidden
                   fill
                   sizes={sizes}
+                  quality={65}
+                  loading="lazy"
                   className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                 />
               )}

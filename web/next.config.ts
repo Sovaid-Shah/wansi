@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   skipTrailingSlashRedirect: true,
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+    deviceSizes: [640, 750, 828, 1080, 1200],
+    imageSizes: [96, 128, 256, 384],
     remotePatterns: [
       { protocol: "http", hostname: "127.0.0.1", pathname: "/media/**" },
       { protocol: "http", hostname: "localhost", pathname: "/media/**" },

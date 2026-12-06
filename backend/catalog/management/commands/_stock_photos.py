@@ -68,8 +68,8 @@ def fetch_jpeg(url: str, name: str, timeout: int = 45) -> ContentFile:
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw = resp.read()
     img = Image.open(BytesIO(raw)).convert("RGB")
-    # Cap long edge so Neon uploads stay light
-    img.thumbnail((1200, 1600), Image.Resampling.LANCZOS)
+    # Keep files small: Neon is US-East; PK/Asia clients pay latency on cold origin.
+    img.thumbnail((900, 1200), Image.Resampling.LANCZOS)
     buf = BytesIO()
-    img.save(buf, format="JPEG", quality=85, optimize=True)
+    img.save(buf, format="JPEG", quality=72, optimize=True)
     return ContentFile(buf.getvalue(), name=name)
