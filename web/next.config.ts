@@ -1,16 +1,39 @@
 import type { NextConfig } from "next";
+import path from "path";
 
 const API_PROXY = process.env.API_PROXY_TARGET || "http://127.0.0.1:8000";
 
+function neonStorageHost(): string | null {
+  const endpoint = process.env.AWS_ENDPOINT_URL_S3;
+  if (!endpoint) return null;
+  try {
+    return new URL(endpoint).hostname;
+  } catch {
+    return null;
+  }
+}
+
+const neonHost = neonStorageHost();
+
 const nextConfig: NextConfig = {
+  // Monorepo: root has Neon package-lock; keep tracing inside web/
+  outputFileTracingRoot: path.join(__dirname),
   skipTrailingSlashRedirect: true,
   images: {
-    // Port omitted = any port: images may come back via :8000 (server fetch) or the :3000/:3005 proxy.
     remotePatterns: [
       { protocol: "http", hostname: "127.0.0.1", pathname: "/media/**" },
       { protocol: "http", hostname: "localhost", pathname: "/media/**" },
       { protocol: "https", hostname: "**.onrender.com", pathname: "/media/**" },
       { protocol: "https", hostname: "**.vercel.app", pathname: "/media/**" },
+      ...(neonHost
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: neonHost,
+              pathname: "/**",
+            },
+          ]
+        : []),
     ],
   },
   async rewrites() {

@@ -13,3 +13,5 @@ web/playwright-report/
 .env
 .env.local
 *.log
+.neon
+node_modules/

@@ -41,6 +41,9 @@
   --color-muted: var(--sand);
   --color-muted-foreground: var(--ink-soft);
   --color-border: var(--line);
+
+  --font-body: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
 }
 
 @theme inline {
@@ -69,8 +72,8 @@
   --color-info-tint: var(--info-tint);
   --color-background: var(--ivory);
   --color-foreground: var(--ink);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

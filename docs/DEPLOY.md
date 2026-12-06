@@ -1,5 +1,7 @@
 # Deploy Wansi — Neon + Render + Vercel
 
+Local Neon link: `neon.ts` + `.env.local` (gitignored). CLI: `neon deploy` / `neon env pull`.
+
 Order matters: **Neon → GitHub → Render → Vercel**.
 
 ---
@@ -52,11 +54,13 @@ export DATABASE_URL='postgresql://…'   # paste Neon URL
    - Build: `chmod +x build.sh && ./build.sh`
    - Start: `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
    - Instance: **Free**
-3. Environment variables:
+3. Environment variables (copy from local `.env.local` after `neon env pull`):
 
 | Key | Value |
 |-----|--------|
-| `DATABASE_URL` | Neon connection string |
+| `DATABASE_URL` | Neon pooled URL |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_ENDPOINT_URL_S3` / `AWS_REGION` | Neon Object Storage |
+| `NEON_MEDIA_BUCKET` | `media` (optional; default) |
 | `DJANGO_SECRET_KEY` | long random string (or Render “generate”) |
 | `DJANGO_DEBUG` | `0` |
 | `DJANGO_ALLOWED_HOSTS` | `wansi-api.onrender.com` (your Render host) |
