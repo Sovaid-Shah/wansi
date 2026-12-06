@@ -37,8 +37,17 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
+    // Force trailing slash on the upstream URL. Vercel often strips it before
+    // proxying; Django APPEND_SLASH then 301s back to Vercel → redirect loop.
     return [
-      { source: "/api/v1/:path*", destination: `${API_PROXY}/api/v1/:path*` },
+      {
+        source: "/api/v1/:path*/",
+        destination: `${API_PROXY}/api/v1/:path*/`,
+      },
+      {
+        source: "/api/v1/:path*",
+        destination: `${API_PROXY}/api/v1/:path*/`,
+      },
       { source: "/media/:path*", destination: `${API_PROXY}/media/:path*` },
     ];
   },
