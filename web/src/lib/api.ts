@@ -57,10 +57,12 @@ export type Collection = {
   seo_description: string;
 };
 
+const CATALOG_REVALIDATE = 180;
+
 async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
-    next: init?.next,
+    next: init?.next ?? { revalidate: CATALOG_REVALIDATE },
     headers: { Accept: "application/json", ...(init?.headers || {}) },
   });
   if (!res.ok) {
@@ -81,7 +83,7 @@ export type Facets = {
 export async function getFacets(collection?: string) {
   try {
     return await apiGet<Facets>(`/facets/${collection ? `?collection=${collection}` : ""}`, {
-      next: { revalidate: 120 },
+      next: { revalidate: 300 },
     });
   } catch {
     return { colors: [], sizes: [], fabrics: [], piece_counts: [] } as Facets;
@@ -90,30 +92,24 @@ export async function getFacets(collection?: string) {
 
 export async function getProducts(params: Record<string, string> = {}) {
   const qs = new URLSearchParams(params).toString();
-  return apiGet<Listing>(
-    `/products/${qs ? `?${qs}` : ""}`,
-    { next: { revalidate: 60 } }
-  );
+  return apiGet<Listing>(`/products/${qs ? `?${qs}` : ""}`);
 }
 
 export async function getProduct(slug: string) {
-  return apiGet<ProductDetail>(`/products/${slug}/`, { next: { revalidate: 60 } });
+  return apiGet<ProductDetail>(`/products/${slug}/`);
 }
 
 export async function getCollections() {
-  return apiGet<Collection[]>(`/collections/`, { next: { revalidate: 60 } });
+  return apiGet<Collection[]>(`/collections/`);
 }
 
 export async function getCollection(slug: string) {
-  return apiGet<Collection>(`/collections/${slug}/`, { next: { revalidate: 60 } });
+  return apiGet<Collection>(`/collections/${slug}/`);
 }
 
 export async function getCollectionProducts(slug: string, params: Record<string, string> = {}) {
   const qs = new URLSearchParams(params).toString();
-  return apiGet<Listing>(
-    `/collections/${slug}/products/${qs ? `?${qs}` : ""}`,
-    { next: { revalidate: 60 } }
-  );
+  return apiGet<Listing>(`/collections/${slug}/products/${qs ? `?${qs}` : ""}`);
 }
 
 export async function getCampaigns() {
@@ -126,7 +122,7 @@ export async function getCampaigns() {
         cta_href: string;
         image: string | null;
       }[]
-    >(`/campaigns/`, { next: { revalidate: 60 } });
+    >(`/campaigns/`);
   } catch {
     return [];
   }
@@ -135,7 +131,7 @@ export async function getCampaigns() {
 export async function getPage(slug: string) {
   return apiGet<{ title: string; body: string; seo_title: string; seo_description: string }>(
     `/pages/${slug}/`,
-    { next: { revalidate: 120 } }
+    { next: { revalidate: 600 } }
   );
 }
 
@@ -153,7 +149,7 @@ export async function getLookbooks() {
     const data = await apiGet<
       | { title: string; slug: string; body: string; cover_image: string | null; product_slugs: string[] }[]
       | { results: { title: string; slug: string; body: string; cover_image: string | null; product_slugs: string[] }[] }
-    >(`/lookbooks/`, { next: { revalidate: 60 } });
+    >(`/lookbooks/`, { next: { revalidate: 300 } });
     return Array.isArray(data) ? data : data.results;
   } catch {
     return [];

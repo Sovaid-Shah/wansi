@@ -2,6 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
+const API_ORIGIN =
+  process.env.NEXT_PUBLIC_API_ORIGIN ||
+  process.env.API_PROXY_TARGET ||
+  "https://wansi-api.onrender.com";
+
+const FONT_CSS =
+  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap";
+
 export const metadata: Metadata = {
   title: {
     default: "Wansi | Women's Clothing Online in Pakistan",
@@ -23,13 +31,23 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <head>
-        {/* Load at runtime — next/font/google flakes on Vercel build (null parse). */}
+        <link rel="preconnect" href={API_ORIGIN} />
+        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://storage.c-8.us-east-2.aws.neon.tech" />
+        <link rel="preload" as="style" href={FONT_CSS} />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap"
           rel="stylesheet"
+          href={FONT_CSS}
+          media="print"
+          onLoad={(e) => {
+            (e.currentTarget as HTMLLinkElement).media = "all";
+          }}
         />
+        <noscript>
+          <link rel="stylesheet" href={FONT_CSS} />
+        </noscript>
       </head>
       <body className="min-h-dvh antialiased">
         <AuthProvider>{children}</AuthProvider>

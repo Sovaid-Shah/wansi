@@ -146,7 +146,7 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ],
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "DEFAULT_PAGINATION_CLASS": "config.pagination.CatalogPagination",
     "PAGE_SIZE": 24,
     "EXCEPTION_HANDLER": "config.exceptions.wansi_exception_handler",
     # Token auth only: storefront + admin panel send "Authorization: Token <key>".

@@ -55,8 +55,22 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshCart();
     setWishlist(readLocal());
+    // Defer cart API so it doesn't contend with first contentful paint / hero images.
+    const run = () => {
+      void refreshCart();
+    };
+    const w = window as Window &
+      typeof globalThis & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(run, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = globalThis.setTimeout(run, 400);
+    return () => globalThis.clearTimeout(t);
   }, [refreshCart]);
 
   // Merge the device wishlist into the account once signed in.
