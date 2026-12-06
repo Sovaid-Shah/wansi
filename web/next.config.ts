@@ -25,14 +25,11 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "localhost", pathname: "/media/**" },
       { protocol: "https", hostname: "**.onrender.com", pathname: "/media/**" },
       { protocol: "https", hostname: "**.vercel.app", pathname: "/media/**" },
+      // Neon Object Storage (branch-scoped hosts like *.storage.*.aws.neon.tech)
+      { protocol: "https", hostname: "**.aws.neon.tech", pathname: "/**" },
+      { protocol: "https", hostname: "**.neon.tech", pathname: "/**" },
       ...(neonHost
-        ? [
-            {
-              protocol: "https" as const,
-              hostname: neonHost,
-              pathname: "/**",
-            },
-          ]
+        ? [{ protocol: "https" as const, hostname: neonHost, pathname: "/**" }]
         : []),
     ],
   },
