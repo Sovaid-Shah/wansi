@@ -1,0 +1,311 @@
+@import "tailwindcss";
+
+/*
+ * Wansi design tokens — see design-system/wansi/MASTER.md
+ * Plum comes straight from the logo sheet; ivory/sand keep the store calm and
+ * let product colour lead. Gold is decorative (rules, small accents) only.
+ */
+:root {
+  --ivory: #fbf8f4;
+  --sand: #f3ede5;
+  --sand-deep: #e9e0d4;
+  --paper: #ffffff;
+  --ink: #1c1a1d;
+  --ink-soft: #5b5560;
+  --ink-faint: #6f6974;
+  --line: #e6ddd2;
+  --line-strong: #cfc3b5;
+  --plum: #4a1942;
+  --plum-deep: #33102d;
+  --plum-tint: #f4ebf1;
+  --gold: #bb9459;
+  --gold-text: #8a6534;
+  --sale: #a3302a;
+  --success: #2f6b4f;
+  --success-tint: #e8f2ec;
+  --warning: #8a560e;
+  --warning-tint: #fbf1de;
+  --danger: #a3302a;
+  --danger-tint: #f8e7e5;
+  --info: #2c4f75;
+  --info-tint: #e7eef6;
+
+  /* legacy aliases used by older components */
+  --color-primary: var(--plum);
+  --color-on-primary: #ffffff;
+  --color-secondary: var(--ink-soft);
+  --color-accent: var(--plum);
+  --color-on-accent: #ffffff;
+  --color-background: var(--ivory);
+  --color-foreground: var(--ink);
+  --color-muted: var(--sand);
+  --color-muted-foreground: var(--ink-soft);
+  --color-border: var(--line);
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-sand: var(--sand);
+  --color-sand-deep: var(--sand-deep);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-plum: var(--plum);
+  --color-plum-deep: var(--plum-deep);
+  --color-plum-tint: var(--plum-tint);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-sale: var(--sale);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+  --color-background: var(--ivory);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.12;
+}
+
+::selection {
+  background: var(--plum);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
+
+/* Small uppercase label used for nav, eyebrows and buttons */
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.75rem;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-soft),
+    color 200ms var(--ease-soft),
+    border-color 200ms var(--ease-soft),
+    opacity 200ms;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.btn-primary {
+  background: var(--plum);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--plum-deep);
+}
+.btn-dark {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-dark:hover:not(:disabled) {
+  background: #000;
+}
+.btn-outline {
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-light {
+  background: #fff;
+  color: var(--ink);
+}
+.btn-light:hover:not(:disabled) {
+  background: var(--ivory);
+}
+.btn-ghost-light {
+  border: 1px solid rgb(255 255 255 / 0.7);
+  color: #fff;
+}
+.btn-ghost-light:hover:not(:disabled) {
+  background: #fff;
+  color: var(--ink);
+}
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  padding: 0.65rem 0.9rem;
+  font-size: 15px;
+  color: var(--ink);
+  border-radius: 0;
+  transition: border-color 150ms;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--plum);
+  box-shadow: 0 0 0 1px var(--plum);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 250ms var(--ease-soft);
+}
+.link-underline:hover,
+.link-underline[aria-current="page"] {
+  background-size: 100% 1px;
+}
+
+/* Gold hairline ornament used under section titles */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--gold);
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  width: 36px;
+  background: currentColor;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-fade-up {
+  animation: fade-up 500ms var(--ease-soft) both;
+}
+.animate-slide-right {
+  animation: slide-in-right 320ms var(--ease-soft) both;
+}
+.animate-slide-left {
+  animation: slide-in-left 320ms var(--ease-soft) both;
+}
+.animate-fade {
+  animation: fade-in 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.touch-manipulation {
+  touch-action: manipulation;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

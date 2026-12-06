@@ -1,0 +1,15 @@
+.venv/
+.venv312/
+__pycache__/
+*.pyc
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+web/node_modules/
+web/.next/
+web/test-results/
+web/playwright-report/
+.DS_Store
+.env
+.env.local
+*.log
