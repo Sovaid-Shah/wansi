@@ -67,7 +67,7 @@ export function ForgotPasswordForm() {
           Use a different email
         </button>
         <p className="text-center text-[13px] text-ink-soft">
-          <Link href="/account" className="text-plum underline underline-offset-4">Back to sign in</Link>
+          <Link href="/account" className="hit text-plum underline underline-offset-4">Back to sign in</Link>
         </p>
       </Shell>
     );
@@ -86,7 +86,7 @@ export function ForgotPasswordForm() {
         </button>
       </form>
       <p className="text-center text-[13px] text-ink-soft">
-        <Link href="/account" className="text-plum underline underline-offset-4">Back to sign in</Link>
+        <Link href="/account" className="hit text-plum underline underline-offset-4">Back to sign in</Link>
       </p>
     </Shell>
   );

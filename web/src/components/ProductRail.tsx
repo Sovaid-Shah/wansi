@@ -20,7 +20,7 @@ export function ProductRail({ products, label }: { products: PC[]; label: string
         ref={ref}
         role="region"
         aria-label={label}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 md:mx-0 md:gap-6 md:px-0"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 scroll-px-4 md:mx-0 md:scroll-px-0 md:gap-6 md:px-0"
       >
         {products.map((p) => (
           <div key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[31%] lg:w-[calc(25%-18px)]">

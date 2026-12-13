@@ -88,7 +88,7 @@ export function ProductPurchase({ slug, title, variants }: { slug: string; title
                 aria-pressed={c.name === color}
                 aria-label={c.name}
                 title={c.name}
-                className={`h-9 w-9 cursor-pointer rounded-full ring-offset-2 transition ${c.name === color ? "ring-1 ring-ink" : "ring-1 ring-line-strong hover:ring-ink"}`}
+                className={`h-11 w-11 cursor-pointer rounded-full ring-offset-2 transition ${c.name === color ? "ring-1 ring-ink" : "ring-1 ring-line-strong hover:ring-ink"}`}
                 style={{ background: c.hex }}
               />
             ))}

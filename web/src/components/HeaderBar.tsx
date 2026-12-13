@@ -135,7 +135,7 @@ export function HeaderBar({ menus }: { menus: Record<string, MegaMenu> }) {
             </nav>
           </div>
 
-          <Link href="/" aria-label="Wansi home" className="flex items-center justify-center">
+          <Link href="/" aria-label="Wansi home" className="flex min-h-11 items-center justify-center">
             <Logo tone={overHero ? "ivory" : "plum"} height={scrolled ? 30 : 36} priority />
           </Link>
 

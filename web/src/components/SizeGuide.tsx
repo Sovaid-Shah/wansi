@@ -56,7 +56,7 @@ export function SizeGuideButton() {
   }, [open]);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="flex min-h-9 cursor-pointer items-center gap-1.5 text-[12px] underline underline-offset-4">
+      <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 cursor-pointer items-center gap-1.5 text-[12px] underline underline-offset-4">
         <Icon name="ruler" size={15} /> Size guide
       </button>
       {open && (

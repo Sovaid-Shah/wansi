@@ -19,7 +19,7 @@ export function ContentPage({
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-8 md:px-8">
       <Breadcrumbs items={[{ label: title }]} />
       <div className={`mt-10 grid gap-14 ${aside ? "lg:grid-cols-[1fr_280px]" : ""}`}>
-        <article className="max-w-2xl">
+        <article className="min-w-0 max-w-2xl">
           {eyebrow && <p className="eyebrow text-gold-text">{eyebrow}</p>}
           <h1 className="mt-3 text-[44px] leading-tight md:text-[56px]">{title}</h1>
           <div className="mt-4 h-px w-16 bg-gold" aria-hidden />

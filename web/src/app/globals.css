@@ -216,6 +216,16 @@ footer :focus-visible,
   color: var(--ink-soft);
 }
 
+/* Grows the touch area of small inline links to ~44px without moving layout. */
+.hit {
+  position: relative;
+}
+.hit::after {
+  content: "";
+  position: absolute;
+  inset: -0.8rem -0.35rem;
+}
+
 .link-underline {
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 0% 1px;

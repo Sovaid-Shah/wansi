@@ -71,7 +71,7 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
                 type="button"
                 aria-label={`Show image ${i + 1}`}
                 onClick={() => goTo(i)}
-                className="flex h-6 w-6 cursor-pointer items-center justify-center"
+                className="flex h-11 w-6 cursor-pointer items-center justify-center"
               >
                 <span className={`block h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-ink" : "w-1.5 bg-ink/35"}`} />
               </button>

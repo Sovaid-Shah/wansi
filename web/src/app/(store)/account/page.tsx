@@ -129,7 +129,7 @@ function AuthForms() {
           )}
           {mode === "login" && (
             <p className="mt-2 text-right text-[13px]">
-              <Link href="/forgot-password" className="text-plum underline underline-offset-4">Forgot your password?</Link>
+              <Link href="/forgot-password" className="hit text-plum underline underline-offset-4">Forgot your password?</Link>
             </p>
           )}
         </div>
@@ -144,7 +144,7 @@ function AuthForms() {
       </form>
       <p className="mt-8 text-center text-[13px] text-ink-soft">
         Just want to check an order?{" "}
-        <Link href="/track-order" className="text-plum underline underline-offset-4">
+        <Link href="/track-order" className="hit text-plum underline underline-offset-4">
           Track it here
         </Link>
       </p>

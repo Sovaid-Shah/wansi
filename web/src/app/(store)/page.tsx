@@ -284,7 +284,7 @@ function SaleRail({ products }: { products: ProductCard[] }) {
         title="On sale"
         subtitle="Limited stock. Sizes sell out first."
         action={
-          <Link href="/collections/sale" className="eyebrow link-underline shrink-0 pb-2 text-ink">
+          <Link href="/collections/sale" className="hit eyebrow link-underline shrink-0 pb-2 text-ink">
             Shop sale
           </Link>
         }
