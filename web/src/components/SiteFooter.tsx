@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CARE_EMAIL, CARE_MAILTO, SITE_HOST, WHATSAPP_DISPLAY } from "@/lib/site";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 
@@ -45,10 +46,18 @@ export function SiteFooter() {
           </p>
           <ul className="mt-6 space-y-2 text-[14px]">
             <li className="flex items-center gap-3">
-              <Icon name="message" size={17} className="text-gold" /> WhatsApp: 0300 000 0000
+              <Icon name="message" size={17} className="text-gold" /> WhatsApp: {WHATSAPP_DISPLAY}
             </li>
             <li className="flex items-center gap-3">
-              <Icon name="mail" size={17} className="text-gold" /> care@wansi.pk
+              <Icon name="mail" size={17} className="text-gold" />
+              <a href={CARE_MAILTO} className="hover:text-white">
+                {CARE_EMAIL}
+              </a>
+            </li>
+            <li className="text-white/60">
+              <a href={`https://${SITE_HOST}`} className="hover:text-white">
+                {SITE_HOST}
+              </a>
             </li>
           </ul>
         </div>
@@ -69,7 +78,9 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-[12px] text-white/60 md:flex-row md:px-8">
-          <p>© {new Date().getFullYear()} Wansi. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} Wansi · {SITE_HOST}. All rights reserved.
+          </p>
           <p className="flex items-center gap-2">
             <Icon name="cash" size={16} /> Cash on delivery · Prices in PKR, taxes included
           </p>

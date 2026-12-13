@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CARE_EMAIL, CARE_MAILTO, WHATSAPP_DISPLAY } from "@/lib/site";
 import { Breadcrumbs } from "./Breadcrumbs";
 
 export function ContentPage({
@@ -53,7 +54,11 @@ export function ContentPage({
               ))}
             </ul>
             <p className="mt-6 text-[13px] leading-relaxed text-ink-soft">
-              WhatsApp us on 0300 000 0000, Monday to Saturday, 10am – 8pm.
+              WhatsApp {WHATSAPP_DISPLAY}, or email{" "}
+              <a href={CARE_MAILTO} className="link-underline text-ink">
+                {CARE_EMAIL}
+              </a>
+              . Monday to Saturday, 10am – 8pm (Pakistan).
             </p>
           </aside>
         )}

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AuthProvider } from "@/lib/auth";
+import { CARE_EMAIL, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const API_ORIGIN =
@@ -11,15 +12,24 @@ const FONT_CSS =
   "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Wansi | Women's Clothing Online in Pakistan",
     template: "%s | Wansi",
   },
   description:
-    "Ready to wear, unstitched and accessories for women. Cash on delivery across Pakistan.",
+    "Shop ready to wear and unstitched women clothing at wansi.pk. Cash on delivery across Pakistan. Care: care@wansi.pk.",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: "/icon.svg",
+  },
+  openGraph: {
+    siteName: "Wansi",
+    url: SITE_URL,
+    type: "website",
+  },
+  other: {
+    "contact:email": CARE_EMAIL,
   },
 };
 

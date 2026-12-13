@@ -159,7 +159,8 @@ REST_FRAMEWORK = {
 LOW_STOCK_THRESHOLD = int(os.environ.get("WANSI_LOW_STOCK", "3"))
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "orders@wansi.local"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "care@wansi.pk")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 CACHES = {
     "default": {

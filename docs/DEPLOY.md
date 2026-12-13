@@ -87,7 +87,7 @@ Media note: Render free disk is ephemeral. Product images re-upload after redepl
 | Key | Value |
 |-----|--------|
 | `API_PROXY_TARGET` | `https://wansi-api.onrender.com` |
-| `NEXT_PUBLIC_SITE_URL` | `https://YOUR-PROJECT.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | `https://wansi.pk` (canonical; sitemap + OG use this) |
 
 5. Deploy.
 6. Copy the Vercel URL → go back to Render → update  

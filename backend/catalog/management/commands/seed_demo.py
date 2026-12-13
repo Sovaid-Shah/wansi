@@ -66,8 +66,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         User = get_user_model()
         if not User.objects.filter(username="admin").exists():
-            User.objects.create_superuser("admin", "admin@wansi.local", "admin123")
-            self.stdout.write("Created admin / admin123")
+            User.objects.create_superuser("admin", "care@wansi.pk", "admin123")
+            self.stdout.write("Created admin / admin123 (care@wansi.pk)")
 
         zones = [
             ("Karachi", "Karachi", Decimal("200"), Decimal("5000")),
@@ -184,7 +184,11 @@ class Command(BaseCommand):
             slug="shipping",
             defaults={
                 "title": "Shipping & COD",
-                "body": "Cash on delivery across Pakistan. Free delivery over the city threshold. Typical 2–5 working days.",
+                "body": (
+                    "Cash on delivery across Pakistan via wansi.pk. "
+                    "Free delivery over the city threshold. Typical 2–5 working days. "
+                    "Need help? care@wansi.pk."
+                ),
                 "seo_title": "Shipping & Cash on Delivery | Wansi",
                 "is_published": True,
             },
@@ -201,7 +205,11 @@ class Command(BaseCommand):
             slug="about",
             defaults={
                 "title": "About Wansi",
-                "body": "Wansi is a women clothing label built for fabric honesty, calm elegance, and COD-first shopping in Pakistan.",
+                "body": (
+                    "Wansi (wansi.pk) is a women clothing label built for fabric honesty, "
+                    "calm elegance, and COD-first shopping in Pakistan. "
+                    "Questions? Email care@wansi.pk."
+                ),
                 "is_published": True,
             },
         )
