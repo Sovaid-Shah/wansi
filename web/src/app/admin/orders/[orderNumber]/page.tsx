@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
-import { Card, Field, PageHeader, Skeleton, StatusBadge, btn, input, useToast } from "@/components/admin/ui";
+import { Card, Field, PageHeader, Skeleton, StatusBadge, btn, input, useToast, useConfirm } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { formatDate, formatPkr, ORDER_STATUSES, STATUS_LABEL } from "@/lib/format";
@@ -15,6 +15,7 @@ const COURIERS = ["TCS", "Leopards", "M&P", "PostEx", "Trax", "BlueEx", "Rider (
 export default function OrderDetailPage() {
   const { orderNumber } = useParams<{ orderNumber: string }>();
   const toast = useToast();
+  const confirm = useConfirm();
   const [order, setOrder] = useState<StaffOrder | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -25,7 +26,7 @@ export default function OrderDetailPage() {
   }, [orderNumber]);
 
   const move = async (to: string) => {
-    if ((to === "cancelled" || to === "returned") && !confirm(`Mark this order as ${STATUS_LABEL[to].toLowerCase()}? Stock will be returned to inventory.`)) return;
+    if ((to === "cancelled" || to === "returned") && !(await confirm({ title: `Mark this order as ${STATUS_LABEL[to].toLowerCase()}?`, body: "Stock goes back to inventory.", confirmLabel: `Mark ${STATUS_LABEL[to].toLowerCase()}` }))) return;
     setBusy(true);
     try {
       const o = await staff.post<StaffOrder>(`/orders/${orderNumber}/status/`, { status: to, note });

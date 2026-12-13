@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Card, Drawer, EmptyState, Field, PageHeader, Skeleton, StatusBadge, Toggle, btn, input, td, th, useToast } from "@/components/admin/ui";
+import { Card, Drawer, EmptyState, Field, PageHeader, Skeleton, StatusBadge, Toggle, btn, input, td, th, useToast, useConfirm, FileInput } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { formatDate } from "@/lib/format";
 import { staff, type Campaign, type CmsPage } from "@/lib/staff";
@@ -91,6 +91,7 @@ function Campaigns() {
 
 function CampaignDrawer({ value, onClose, onSaved }: { value: Campaign | null; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const [active, setActive] = useState(value?.is_active ?? true);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -118,7 +119,7 @@ function CampaignDrawer({ value, onClose, onSaved }: { value: Campaign | null; o
               type="button"
               className={btn.danger}
               onClick={async () => {
-                if (!confirm("Delete this campaign?")) return;
+                if (!(await confirm({ title: "Delete this campaign?", body: "It stops showing on the home page." }))) return;
                 await staff.del(`/campaigns/${value.id}/`);
                 onSaved();
               }}
@@ -153,7 +154,7 @@ function CampaignDrawer({ value, onClose, onSaved }: { value: Campaign | null; o
           </Field>
         </div>
         <Field label="Image" htmlFor="image" hint="Landscape or portrait, at least 1600px wide.">
-          <input id="image" name="image" type="file" accept="image/*" className="text-[13px]" />
+          <FileInput id="image" name="image" current={value?.image} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Order" htmlFor="sort_order">

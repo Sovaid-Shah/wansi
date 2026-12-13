@@ -1,0 +1,8 @@
+{% autoescape off %}{{ heading }}
+
+{% for line in lines %}{{ line }}
+
+{% endfor %}{% if button_url %}{{ button_label }}: {{ button_url }}
+
+{% endif %}{{ store }}
+{% endautoescape %}

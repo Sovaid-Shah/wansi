@@ -183,6 +183,8 @@ footer :focus-visible,
   color: var(--ink);
 }
 
+/* Layered so utilities (pl-9, min-h-10, px-2) can override the base field. */
+@layer components {
 .field {
   width: 100%;
   min-height: 48px;
@@ -202,6 +204,8 @@ footer :focus-visible,
 .field[aria-invalid="true"] {
   border-color: var(--danger);
 }
+}
+
 .field-label {
   display: block;
   margin-bottom: 0.4rem;

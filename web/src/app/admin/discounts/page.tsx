@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Card, Drawer, EmptyState, Field, PageHeader, Skeleton, StatusBadge, Toggle, btn, input, td, th, useToast } from "@/components/admin/ui";
+import { Card, Drawer, EmptyState, Field, PageHeader, Skeleton, StatusBadge, Toggle, btn, input, td, th, useToast, useConfirm } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { formatDate, formatPkr } from "@/lib/format";
 import { staff, type Coupon } from "@/lib/staff";
@@ -90,6 +90,7 @@ const toLocal = (iso: string | null) => (iso ? new Date(iso).toISOString().slice
 
 function CouponDrawer({ value, onClose, onSaved }: { value: Coupon | null; onClose: () => void; onSaved: (m: string) => void }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const [kind, setKind] = useState<"percent" | "amount">(value?.amount_off ? "amount" : "percent");
   const [active, setActive] = useState(value?.is_active ?? true);
   const [error, setError] = useState("");
@@ -128,7 +129,7 @@ function CouponDrawer({ value, onClose, onSaved }: { value: Coupon | null; onClo
               type="button"
               className={btn.danger}
               onClick={async () => {
-                if (!confirm(`Delete ${value.code}?`)) return;
+                if (!(await confirm({ title: `Delete ${value.code}?`, body: "Shoppers can no longer use this code. Past orders keep their discount." }))) return;
                 await staff.del(`/coupons/${value.id}/`).catch(() => toast("Delete failed", "error"));
                 onSaved(`${value.code} deleted`);
               }}

@@ -44,7 +44,8 @@ export default function PrivacyPage() {
         {
           heading: "Your choices",
           paragraphs: [
-            `You can ask to see, correct or delete the information we hold about you by emailing ${CARE_EMAIL} from the address on your account or order.`,
+            "With an account you can change your name, mobile number, email and password, and delete the account yourself from the Profile tab. Deleting removes your sign-in, saved addresses, wishlist and newsletter signup. Past orders are kept, without the link to your account, because we need them for exchanges and tax records.",
+            `For anything else, such as seeing the information we hold or correcting an order, email ${CARE_EMAIL} from the address on your account or order.`,
           ],
         },
       ]}

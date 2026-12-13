@@ -7,19 +7,37 @@ import { useAuth } from "@/lib/auth";
 import { staff } from "@/lib/staff";
 import { Icon, type IconName } from "../Icon";
 import { Logo } from "../Logo";
-import { ToastProvider } from "./ui";
+import { ConfirmProvider, ToastProvider } from "./ui";
 
-const NAV: { href: string; label: string; icon: IconName; badge?: "fulfil" }[] = [
-  { href: "/admin", label: "Dashboard", icon: "dashboard" },
-  { href: "/admin/orders", label: "Orders", icon: "receipt", badge: "fulfil" },
-  { href: "/admin/products", label: "Products", icon: "shirt" },
-  { href: "/admin/collections", label: "Collections", icon: "layers" },
-  { href: "/admin/inventory", label: "Inventory", icon: "warehouse" },
-  { href: "/admin/customers", label: "Customers", icon: "users" },
-  { href: "/admin/discounts", label: "Discounts", icon: "tag" },
-  { href: "/admin/shipping", label: "Delivery zones", icon: "truck" },
-  { href: "/admin/content", label: "Storefront content", icon: "megaphone" },
+type NavItem = { href: string; label: string; icon: IconName; badge?: "fulfil" };
+const NAV: { group: string | null; items: NavItem[] }[] = [
+  { group: null, items: [{ href: "/admin", label: "Dashboard", icon: "dashboard" }] },
+  {
+    group: "Sell",
+    items: [
+      { href: "/admin/orders", label: "Orders", icon: "receipt", badge: "fulfil" },
+      { href: "/admin/customers", label: "Customers", icon: "users" },
+      { href: "/admin/discounts", label: "Discounts", icon: "tag" },
+    ],
+  },
+  {
+    group: "Catalogue",
+    items: [
+      { href: "/admin/products", label: "Products", icon: "shirt" },
+      { href: "/admin/collections", label: "Collections", icon: "layers" },
+      { href: "/admin/inventory", label: "Inventory", icon: "warehouse" },
+    ],
+  },
+  {
+    group: "Store",
+    items: [
+      { href: "/admin/shipping", label: "Delivery zones", icon: "truck" },
+      { href: "/admin/content", label: "Storefront content", icon: "megaphone" },
+    ],
+  },
 ];
+const ALL_NAV = NAV.flatMap((g) => g.items);
+const DJANGO_ADMIN = process.env.NEXT_PUBLIC_DJANGO_ADMIN_URL || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000/admin/" : "");
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -34,6 +52,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [isLogin, ready, user, router, pathname]);
 
   useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
     setOpen(false);
     if (user?.is_staff) {
       staff
@@ -44,6 +69,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [pathname, user]);
 
   if (isLogin) return <ToastProvider>{children}</ToastProvider>;
+
+  const current = ALL_NAV.find((n) => (n.href === "/admin" ? pathname === "/admin" : pathname.startsWith(n.href)));
 
   if (!ready || !user?.is_staff) {
     return (
@@ -62,50 +89,61 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <span className="rounded-sm border border-white/25 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.18em] text-white/70">Admin</span>
       </div>
       <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 py-4">
-        <ul className="space-y-0.5">
-          {NAV.map((n) => (
-            <li key={n.href}>
-              <Link
-                href={n.href}
-                aria-current={isActive(n.href) ? "page" : undefined}
-                className={`flex min-h-10 items-center gap-3 px-3 text-[14px] transition ${
-                  isActive(n.href) ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/6 hover:text-white"
-                }`}
-              >
-                <Icon name={n.icon} size={18} />
-                <span className="flex-1">{n.label}</span>
-                {n.badge === "fulfil" && fulfil > 0 && (
-                  <span className="rounded-full bg-gold px-2 py-0.5 text-[11px] font-medium text-plum-deep">{fulfil}</span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {NAV.map((g, gi) => (
+          <div key={g.group ?? "top"} className={gi ? "mt-5" : ""}>
+            {g.group && <p className="mb-1 px-3 text-[11px] font-medium uppercase tracking-[0.16em] text-white/55">{g.group}</p>}
+            <ul className="space-y-0.5">
+              {g.items.map((n) => (
+                <li key={n.href}>
+                  <Link
+                    href={n.href}
+                    aria-current={isActive(n.href) ? "page" : undefined}
+                    className={`group relative flex min-h-10 items-center gap-3 px-3 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-gold ${
+                      isActive(n.href) ? "bg-white/14 font-medium text-white" : "text-white/75 hover:bg-white/8 hover:text-white"
+                    }`}
+                  >
+                    {isActive(n.href) && <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 bg-gold" />}
+                    <Icon name={n.icon} size={18} />
+                    <span className="flex-1">{n.label}</span>
+                    {n.badge === "fulfil" && fulfil > 0 && (
+                      <span aria-label={`${fulfil} orders to fulfil`} className="rounded-full bg-gold px-2 py-0.5 text-[11px] font-medium text-plum-deep">
+                        {fulfil}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
       <div className="border-t border-white/10 p-3">
-        <Link href="/" target="_blank" className="flex min-h-10 items-center gap-3 px-3 text-[14px] text-white/70 hover:text-white">
+        <Link href="/" target="_blank" className="flex min-h-10 items-center gap-3 px-3 text-[14px] text-white/75 hover:bg-white/8 hover:text-white">
           <Icon name="store" size={18} /> View store
         </Link>
-        <a href="http://127.0.0.1:8000/admin/" target="_blank" rel="noreferrer" className="flex min-h-10 items-center gap-3 px-3 text-[14px] text-white/70 hover:text-white">
-          <Icon name="file" size={18} /> Raw data (Django)
-        </a>
+        {DJANGO_ADMIN && (
+          <a href={DJANGO_ADMIN} target="_blank" rel="noreferrer" className="flex min-h-10 items-center gap-3 px-3 text-[14px] text-white/75 hover:bg-white/8 hover:text-white">
+            <Icon name="file" size={18} /> Raw data (Django)
+          </a>
+        )}
         <button
           type="button"
           onClick={async () => {
             await logout();
             router.replace("/admin/login");
           }}
-          className="flex min-h-10 w-full cursor-pointer items-center gap-3 px-3 text-left text-[14px] text-white/70 hover:text-white"
+          className="flex min-h-10 w-full cursor-pointer items-center gap-3 px-3 text-left text-[14px] text-white/75 hover:bg-white/8 hover:text-white"
         >
           <Icon name="logout" size={18} /> Sign out
         </button>
-        <p className="mt-2 truncate px-3 text-[12px] text-white/45">{user.email || user.name}</p>
+        <p className="mt-2 truncate px-3 text-[12px] text-white/60">{user.email || user.name}</p>
       </div>
     </div>
   );
 
   return (
     <ToastProvider>
+      <ConfirmProvider>
       <div className="min-h-dvh bg-[#f7f4ef] lg:grid lg:grid-cols-[248px_1fr]">
         <aside className="no-print sticky top-0 hidden h-dvh bg-plum-deep lg:block">{sidebar}</aside>
         {open && (
@@ -120,10 +158,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <Icon name="menu" size={22} />
             </button>
             <Logo height={22} />
+            <span className="ml-auto text-[13px] text-ink-soft">{current?.label}</span>
           </header>
           <main className="mx-auto max-w-[1280px] px-4 py-8 md:px-8">{children}</main>
         </div>
       </div>
+      </ConfirmProvider>
     </ToastProvider>
   );
 }

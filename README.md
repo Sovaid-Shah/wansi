@@ -14,13 +14,13 @@ cd web && npm install && npm run dev
 ```
 
 - Store: http://127.0.0.1:3005 (use 3005 if 3000 is taken)
-- **Admin panel:** http://127.0.0.1:3005/admin — `admin` / `admin123` (orders, products, stock, customers, discounts, delivery zones, home hero, pages)
+- **Admin panel:** http://127.0.0.1:3005/admin — `admin@wansi.pk` / `Wansi123@` (orders, products, stock, customers, discounts, delivery zones, home hero, pages)
 - Raw data admin (Django): http://127.0.0.1:8000/admin
 - API: http://127.0.0.1:8000/api/v1/ (proxied via Next at `/api/v1`)
 - Demo discount code: `WELCOME10` (10% off over Rs. 3,000)
 
-`seed_demo --refresh-images` swaps the old flat-colour placeholders for fabric-print images and
-adds two weeks of demo orders (skipped if orders already exist; `--no-orders` to skip).
+`seed_demo --refresh-images` swaps the old flat-colour placeholders for fabric-print images.
+Pass `--with-orders` only if you want fake `WNDEMO` dashboard orders.
 
 ## What's where
 

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Card, Field, PageHeader, Skeleton, StatusBadge, Toggle, btn, input, useToast } from "@/components/admin/ui";
+import { Card, Field, PageHeader, Skeleton, StatusBadge, Toggle, btn, input, useToast, useConfirm } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { formatPkr } from "@/lib/format";
 import { staff, type StaffCollection, type StaffProduct, type StaffVariant } from "@/lib/staff";
@@ -37,6 +37,7 @@ export default function ProductEditor() {
   const isNew = id === "new";
   const router = useRouter();
   const toast = useToast();
+  const confirm = useConfirm();
   const [form, setForm] = useState(BLANK);
   const [product, setProduct] = useState<StaffProduct | null>(null);
   const [collections, setCollections] = useState<StaffCollection[]>([]);
@@ -111,7 +112,7 @@ export default function ProductEditor() {
   };
 
   const remove = async () => {
-    if (!confirm("Delete this product? If it has been ordered before it will be hidden instead, so order history stays intact.")) return;
+    if (!(await confirm({ title: "Delete this product?", body: "If it has past orders it is hidden instead, so order history stays intact." }))) return;
     const res = await staff.del<{ archived?: boolean } | null>(`/products/${id}/`);
     toast(res && "archived" in res ? "Product hidden (it has past orders)" : "Product deleted");
     router.replace("/admin/products");
@@ -322,6 +323,7 @@ export default function ProductEditor() {
 
 function Images({ product, onChange }: { product: StaffProduct; onChange: (p: StaffProduct) => void }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const refresh = async () => onChange(await staff.get<StaffProduct>(`/products/${product.id}/`));
@@ -367,7 +369,7 @@ function Images({ product, onChange }: { product: StaffProduct; onChange: (p: St
               <button
                 type="button"
                 onClick={async () => {
-                  if (!confirm("Remove this photo?")) return;
+                  if (!(await confirm({ title: "Remove this photo?", confirmLabel: "Remove" }))) return;
                   await staff.del(`/images/${img.id}/`);
                   refresh();
                 }}
@@ -479,6 +481,7 @@ function VariantGenerator({ slug, onAdd, existing }: { slug: string; onAdd: (row
 
 function VariantTable({ rows, setRows, onDeleted }: { rows: Row[]; setRows: React.Dispatch<React.SetStateAction<Row[]>>; onDeleted: (id: number) => void }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const edit = (key: string, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r._key === key ? { ...r, ...patch, _dirty: true } : r)));
   if (rows.length === 0) return <p className="text-[13px] text-ink-soft">No sizes yet. Add at least one to sell this product.</p>;
   const cell = "border border-line bg-white px-2 py-1.5 text-[13px] focus:border-plum focus:outline-none w-full";
@@ -533,7 +536,7 @@ function VariantTable({ rows, setRows, onDeleted }: { rows: Row[]; setRows: Reac
                       setRows((rs) => rs.filter((x) => x._key !== r._key));
                       return;
                     }
-                    if (!confirm(`Remove ${r.color} / ${r.size}?`)) return;
+                    if (!(await confirm({ title: `Remove ${r.color} / ${r.size}?`, body: "Variants with past orders are switched off instead.", confirmLabel: "Remove" }))) return;
                     const res = await staff.del<{ deactivated?: boolean } | null>(`/variants/${r.id}/`);
                     if (res && "deactivated" in res) {
                       setRows((rs) => rs.map((x) => (x._key === r._key ? { ...x, is_active: false } : x)));

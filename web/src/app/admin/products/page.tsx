@@ -118,6 +118,9 @@ function Products() {
                             <Link href={`/admin/products/${p.id}`} onClick={(e) => e.stopPropagation()} className="font-medium text-ink hover:text-plum">
                               {p.title}
                             </Link>
+                            <p className="mt-0.5 text-[12px] tabular-nums text-ink-soft md:hidden">
+                              {formatPkr(p.min_price)} · {p.total_stock ?? 0} in stock
+                            </p>
                             <p className="text-[12px] capitalize text-ink-faint">
                               {p.fabric} · {p.piece_count} pc · {p.variant_count} variants
                               {p.is_featured && " · ★ featured"}

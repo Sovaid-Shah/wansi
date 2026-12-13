@@ -35,7 +35,13 @@ def wansi_exception_handler(exc, context):
             if isinstance(first, list) and first:
                 first = first[0]
             label = next(iter(fields.keys()), "")
-            message = f"{label.replace('_', ' ').capitalize()}: {first}" if first else "Validation failed"
+            name = label.replace("_", " ")
+            if not first:
+                message = "Validation failed"
+            elif str(first).lower().startswith(name.lower()):
+                message = str(first)  # already names the field ("Password is incorrect.")
+            else:
+                message = f"{name.capitalize()}: {first}"
             if label == "non_field_errors":
                 message = str(first)
             code = "validation_error"

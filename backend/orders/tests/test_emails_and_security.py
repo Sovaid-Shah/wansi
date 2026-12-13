@@ -153,3 +153,33 @@ def test_staff_api_requires_staff(api):
     user = User.objects.create_user("c@x.com", "c@x.com", "S0me-long-pass!")
     api.force_authenticate(user)
     assert api.get("/api/v1/staff/orders/").status_code == 403
+
+
+@pytest.mark.django_db
+def test_change_password_flow(api):
+    user = User.objects.create_user("p@x.com", "p@x.com", "Old-pass-9876!")
+    old = Token.objects.create(user=user)
+    api.credentials(HTTP_AUTHORIZATION=f"Token {old.key}")
+
+    bad = api.post("/api/v1/auth/password/", {"current_password": "nope", "new_password": "Brand-new-4321!"}, format="json")
+    assert bad.status_code == 400
+    weak = api.post("/api/v1/auth/password/", {"current_password": "Old-pass-9876!", "new_password": "password123"}, format="json")
+    assert weak.status_code == 400
+
+    ok = api.post("/api/v1/auth/password/", {"current_password": "Old-pass-9876!", "new_password": "Brand-new-4321!"}, format="json")
+    assert ok.status_code == 200
+    new_key = ok.json()["token"]
+    assert new_key != old.key
+    user.refresh_from_db()
+    assert user.check_password("Brand-new-4321!")
+
+    api.credentials(HTTP_AUTHORIZATION=f"Token {old.key}")
+    assert api.get("/api/v1/auth/me/").status_code == 401
+    api.credentials(HTTP_AUTHORIZATION=f"Token {new_key}")
+    assert api.get("/api/v1/auth/me/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_change_password_requires_login(api):
+    res = api.post("/api/v1/auth/password/", {"current_password": "a", "new_password": "b" * 9}, format="json")
+    assert res.status_code == 401

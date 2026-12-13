@@ -95,7 +95,7 @@ export default function AdminDashboard() {
   return (
     <div>
       <PageHeader
-        title={`${greet}, ${user?.first_name || user?.name || "there"}`}
+        title={`${greet}, ${[user?.first_name, user?.name].find((n) => n && !n.includes("@")) || "there"}`}
         subtitle="Here’s how the store is doing."
         actions={
           <>

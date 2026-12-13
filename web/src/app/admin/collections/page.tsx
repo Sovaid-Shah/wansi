@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Card, Drawer, EmptyState, Field, PageHeader, Skeleton, StatusBadge, Toggle, btn, input, td, th, useToast } from "@/components/admin/ui";
+import { Card, Drawer, EmptyState, Field, PageHeader, Skeleton, StatusBadge, Toggle, btn, input, td, th, useToast, useConfirm, FileInput } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { staff, type StaffCollection } from "@/lib/staff";
 
@@ -33,7 +33,8 @@ export default function CollectionsPage() {
         ) : list.length === 0 ? (
           <EmptyState icon="layers" title="No collections" />
         ) : (
-          <table className="w-full">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px]">
             <thead className="border-b border-line bg-ivory">
               <tr>
                 <th className={th}>Collection</th>
@@ -75,6 +76,7 @@ export default function CollectionsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
       {editing && (
@@ -94,6 +96,7 @@ export default function CollectionsPage() {
 
 function CollectionDrawer({ value, onClose, onSaved }: { value: StaffCollection | null; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
+  const confirm = useConfirm();
   const [published, setPublished] = useState(value?.is_published ?? true);
   const [saving, setSaving] = useState(false);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -124,7 +127,7 @@ function CollectionDrawer({ value, onClose, onSaved }: { value: StaffCollection 
               type="button"
               className={btn.danger}
               onClick={async () => {
-                if (!confirm("Delete this collection? Products stay, they’re just removed from it.")) return;
+                if (!(await confirm({ title: "Delete this collection?", body: "Products stay in your catalogue. They are only removed from this collection." }))) return;
                 await staff.del(`/collections/${value.id}/`);
                 onSaved();
               }}
@@ -154,7 +157,7 @@ function CollectionDrawer({ value, onClose, onSaved }: { value: StaffCollection 
           <textarea id="c-desc" name="description" rows={4} defaultValue={value?.description} className={input} />
         </Field>
         <Field label="Cover image" htmlFor="c-img" hint="Optional. Without one, the newest product photo is used.">
-          <input id="c-img" name="hero_image" type="file" accept="image/*" className="text-[13px]" />
+          <FileInput id="c-img" name="hero_image" current={value?.hero_image} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Menu order" htmlFor="c-order">

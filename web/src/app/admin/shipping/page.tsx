@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Card, PageHeader, Skeleton, btn, td, th, useToast } from "@/components/admin/ui";
+import { Card, PageHeader, Skeleton, btn, td, th, useToast, useConfirm } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { staff, type Zone } from "@/lib/staff";
 
@@ -9,6 +9,7 @@ type Draft = Omit<Zone, "id"> & { id?: number; _key: string; _dirty?: boolean };
 
 export default function ShippingPage() {
   const toast = useToast();
+  const confirm = useConfirm();
   const [rows, setRows] = useState<Draft[] | null>(null);
   const load = useCallback(
     () => staff.get<Zone[]>("/shipping-zones/").then((z) => setRows(z.map((x) => ({ ...x, _key: String(x.id) })))).catch(() => setRows([])),
@@ -96,7 +97,7 @@ export default function ShippingPage() {
                           aria-label={`Remove ${r.city}`}
                           onClick={async () => {
                             if (r.id) {
-                              if (!confirm(`Remove ${r.city}? It will fall back to the Default fee.`)) return;
+                              if (!(await confirm({ title: `Remove ${r.city}?`, body: "Orders to this city will use the Default fee.", confirmLabel: "Remove" }))) return;
                               await staff.del(`/shipping-zones/${r.id}/`);
                             }
                             setRows((rs) => rs!.filter((x) => x._key !== r._key));

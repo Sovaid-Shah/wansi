@@ -16,3 +16,9 @@ class LoginIdentThrottle(SimpleRateThrottle):
             "scope": self.scope,
             "ident": hashlib.sha256(ident.encode()).hexdigest(),
         }
+
+
+class ForgotEmailThrottle(LoginIdentThrottle):
+    """Caps reset emails per address so the form cannot be used to flood someone's inbox."""
+
+    scope = "forgot_email"

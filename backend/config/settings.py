@@ -170,6 +170,13 @@ REST_FRAMEWORK = {
         "login": "10/min",
         "login_account": "10/hour",
         "register": "5/hour",
+        "password": "10/hour",
+        "password_forgot": "5/hour",
+        "forgot_email": "3/hour",
+        "password_reset": "10/hour",
+        "email_change": "5/hour",
+        "email_confirm": "20/hour",
+        "account_delete": "5/hour",
         "checkout": "15/hour",
         "coupon": "30/hour",
         "track": "20/hour",
@@ -183,6 +190,7 @@ _proxies = os.environ.get("THROTTLE_NUM_PROXIES", "" if DEBUG else "2")
 if _proxies:
     REST_FRAMEWORK["NUM_PROXIES"] = int(_proxies)
 
+PASSWORD_RESET_TIMEOUT = 60 * 60  # reset links live one hour
 TOKEN_TTL_DAYS = int(os.environ.get("TOKEN_TTL_DAYS", "30"))
 
 LOW_STOCK_THRESHOLD = int(os.environ.get("WANSI_LOW_STOCK", "3"))

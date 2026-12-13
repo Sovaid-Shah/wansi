@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { STATUS_LABEL } from "@/lib/format";
 import { Icon, type IconName } from "../Icon";
 
@@ -115,15 +115,40 @@ export function EmptyState({ icon, title, body, action }: { icon: IconName; titl
 }
 
 export function Drawer({ title, onClose, children, footer, wide = false }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
+  const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const opener = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusable = () => Array.from(panel.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])') ?? []).filter((el) => el.offsetParent !== null);
+    (panel.current?.querySelector<HTMLElement>("form input, form textarea, form select") ?? focusable()[0])?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('[role="alertdialog"]')) return;
+      if (e.key === "Escape") return onClose();
+      if (e.key !== "Tab") return;
+      const els = focusable();
+      if (!els.length) return;
+      const first = els[0];
+      const last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+      opener?.focus?.();
+    };
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" aria-label="Close" className="animate-fade absolute inset-0 bg-ink/40" onClick={onClose} />
-      <div className={`animate-slide-right absolute inset-y-0 right-0 flex w-full flex-col bg-ivory ${wide ? "max-w-2xl" : "max-w-md"}`}>
+      <button type="button" tabIndex={-1} aria-label="Close" className="animate-fade absolute inset-0 bg-ink/40" onClick={onClose} />
+      <div ref={panel} className={`animate-slide-right absolute inset-y-0 right-0 flex w-full flex-col bg-ivory shadow-2xl ${wide ? "max-w-2xl" : "max-w-md"}`}>
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-6">
           <h2 className="text-2xl">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="flex h-10 w-10 cursor-pointer items-center justify-center hover:bg-sand">
@@ -171,6 +196,7 @@ export function Pager({ page, count, pageSize = 24, onPage }: { page: number; co
 }
 
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  const id = useId();
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
   useEffect(() => {
@@ -178,11 +204,153 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
     return () => clearTimeout(id);
   }, [v, value, onChange]);
   return (
-    <label className="relative block w-full max-w-sm">
-      <span className="sr-only">{placeholder}</span>
-      <Icon name="search" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
-      <input value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} className={`${input} pl-9`} />
-    </label>
+    <div className="relative block w-full max-w-sm">
+      <label htmlFor={id} className="sr-only">
+        {placeholder}
+      </label>
+      <Icon name="search" size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint" />
+      <input id={id} type="search" value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} className={`${input} pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden`} />
+      {v && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => {
+            setV("");
+            onChange("");
+          }}
+          className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center text-ink-faint hover:text-ink"
+        >
+          <Icon name="x" size={16} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Confirm dialog (replaces window.confirm) ---------------- */
+type ConfirmOpts = { title: string; body?: string; confirmLabel?: string; danger?: boolean };
+const ConfirmCtx = createContext<(o: ConfirmOpts) => Promise<boolean>>(() => Promise.resolve(false));
+export const useConfirm = () => useContext(ConfirmCtx);
+
+export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<(ConfirmOpts & { resolve: (v: boolean) => void }) | null>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const ask = useCallback((o: ConfirmOpts) => new Promise<boolean>((resolve) => setState({ ...o, resolve })), []);
+  const done = (v: boolean) => {
+    state?.resolve(v);
+    setState(null);
+  };
+  useEffect(() => {
+    if (!state) return;
+    const opener = document.activeElement as HTMLElement | null;
+    cancel.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        state.resolve(false);
+        setState(null);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      opener?.focus?.();
+    };
+  }, [state]);
+  return (
+    <ConfirmCtx.Provider value={ask}>
+      {children}
+      {state && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby={state.body ? "confirm-body" : undefined}>
+          <div className="animate-fade absolute inset-0 bg-ink/50" onClick={() => done(false)} aria-hidden />
+          <div className="animate-fade-up relative w-full max-w-md border border-line bg-paper p-6 shadow-2xl">
+            <h2 id="confirm-title" className="text-2xl">
+              {state.title}
+            </h2>
+            {state.body && (
+              <p id="confirm-body" className="mt-2 text-[14px] text-ink-soft">
+                {state.body}
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <button ref={cancel} type="button" className={btn.outline} onClick={() => done(false)}>
+                Keep it
+              </button>
+              <button type="button" className={state.danger === false ? btn.primary : "btn min-h-10 bg-danger px-4 text-[11px] text-white hover:opacity-90"} onClick={() => done(true)}>
+                {state.confirmLabel || "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </ConfirmCtx.Provider>
+  );
+}
+
+/* ---------------- Image picker with preview and drop ---------------- */
+const MAX_IMAGE_MB = 8;
+export function FileInput({ id, name, current, hint }: { id: string; name: string; current?: string | null; hint?: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [file, setFile] = useState<{ name: string; size: number } | null>(null);
+  const [error, setError] = useState("");
+  const [over, setOver] = useState(false);
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
+
+  const take = (f: File | undefined) => {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) return setError("That file is not an image. Use JPG, PNG or WebP.");
+    if (f.size > MAX_IMAGE_MB * 1024 * 1024) return setError(`Image is over ${MAX_IMAGE_MB} MB. Compress it and try again.`);
+    setError("");
+    setFile({ name: f.name, size: f.size });
+    setPreview(URL.createObjectURL(f));
+    if (ref.current) {
+      const dt = new DataTransfer();
+      dt.items.add(f);
+      ref.current.files = dt.files;
+    }
+  };
+  const shown = preview || current;
+  return (
+    <div>
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          take(e.dataTransfer.files[0]);
+        }}
+        className={`flex items-center gap-4 border border-dashed p-3 ${over ? "border-plum bg-plum-tint" : "border-line-strong bg-paper"}`}
+      >
+        <span className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden bg-sand text-ink-faint">
+          {shown ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shown} alt="Selected image preview" className="h-full w-full object-cover" />
+          ) : (
+            <Icon name="upload" size={24} strokeWidth={1.25} />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] text-ink">{file ? file.name : current ? "Current image" : "No image yet"}</p>
+          <p className="text-[12px] text-ink-faint">{file ? `${file.size < 1024 * 1024 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1024 / 1024).toFixed(1)} MB`}, saves when you press Save` : "Drop an image here or choose one"}</p>
+          <button type="button" onClick={() => ref.current?.click()} className={`${btn.outline} mt-2 min-h-9`}>
+            {shown ? "Replace image" : "Choose image"}
+          </button>
+        </div>
+        <input ref={ref} id={id} name={name} type="file" accept="image/*" hidden onChange={(e) => take(e.target.files?.[0])} />
+      </div>
+      {error ? (
+        <p role="alert" className="mt-1 text-[12px] text-danger">
+          {error}
+        </p>
+      ) : hint ? (
+        <p className="mt-1 text-[12px] text-ink-faint">{hint}</p>
+      ) : null}
+    </div>
   );
 }
 

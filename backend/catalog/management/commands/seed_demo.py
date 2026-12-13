@@ -60,14 +60,25 @@ class Command(BaseCommand):
             help="Replace product images with free stock garment photos (Pexels/Unsplash).",
         )
         parser.add_argument(
-            "--no-orders", action="store_true", help="Skip creating demo orders for the dashboard."
+            "--with-orders",
+            action="store_true",
+            help="Also create fake WNDEMO orders (off by default).",
         )
 
     def handle(self, *args, **options):
         User = get_user_model()
-        if not User.objects.filter(username="admin").exists():
-            User.objects.create_superuser("admin", "care@wansi.pk", "admin123")
-            self.stdout.write("Created admin / admin123 (care@wansi.pk)")
+        admin = User.objects.filter(username__in=["admin", "admin@wansi.pk"]).first()
+        if admin is None:
+            admin = User.objects.create_superuser("admin@wansi.pk", "admin@wansi.pk", "Wansi123@")
+            self.stdout.write("Created admin@wansi.pk")
+        else:
+            admin.username = "admin@wansi.pk"
+            admin.email = "admin@wansi.pk"
+            admin.is_staff = True
+            admin.is_superuser = True
+            admin.set_password("Wansi123@")
+            admin.save()
+            self.stdout.write("Updated admin@wansi.pk")
 
         zones = [
             ("Karachi", "Karachi", Decimal("200"), Decimal("5000")),
@@ -255,7 +266,7 @@ class Command(BaseCommand):
             },
         )
 
-        if not options.get("no_orders"):
+        if options.get("with_orders"):
             self._demo_orders()
 
         self.stdout.write(self.style.SUCCESS("Demo seed complete"))

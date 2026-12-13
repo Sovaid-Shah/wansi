@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
+import { DeleteAccount, EmailForm, PasswordForm } from "@/components/AccountSecurity";
 import { Icon } from "@/components/Icon";
 import { useAuth } from "@/lib/auth";
 import type { Order } from "@/lib/cart";
@@ -125,6 +126,11 @@ function AuthForms() {
           />
           {mode === "register" && (
             <p id="pw-help" className="mt-1.5 text-[12px] text-ink-soft">At least 8 characters.</p>
+          )}
+          {mode === "login" && (
+            <p className="mt-2 text-right text-[13px]">
+              <Link href="/forgot-password" className="text-plum underline underline-offset-4">Forgot your password?</Link>
+            </p>
           )}
         </div>
         {error && (
@@ -369,7 +375,7 @@ function Addresses() {
 
 function Profile() {
   const { user, refresh } = useAuth();
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
@@ -379,13 +385,14 @@ function Profile() {
         body: { first_name: fd.get("first_name"), last_name: fd.get("last_name"), phone: fd.get("phone") },
       });
       await refresh();
-      setMsg("Saved");
+      setMsg({ ok: true, text: "Saved" });
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : "Couldn't save");
+      setMsg({ ok: false, text: err instanceof Error ? err.message : "Couldn't save" });
     }
   };
   return (
-    <form onSubmit={onSubmit} className="grid max-w-xl gap-5 sm:grid-cols-2">
+    <div className="max-w-xl space-y-16">
+    <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
       <div>
         <label htmlFor="p-first" className="field-label">First name</label>
         <input id="p-first" name="first_name" defaultValue={user?.first_name} className="field" />
@@ -404,8 +411,16 @@ function Profile() {
       </div>
       <div className="flex items-center gap-4 sm:col-span-2">
         <button type="submit" className="btn btn-primary">Save changes</button>
-        {msg && <p role="status" className="text-[13px] text-success">{msg}</p>}
+        {msg && (
+          <p role={msg.ok ? "status" : "alert"} className={`text-[13px] ${msg.ok ? "text-success" : "text-sale"}`}>
+            {msg.text}
+          </p>
+        )}
       </div>
     </form>
+    <EmailForm />
+    <PasswordForm />
+    <DeleteAccount />
+    </div>
   );
 }
