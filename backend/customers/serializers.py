@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import Address, CustomerProfile
@@ -34,6 +35,10 @@ class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField()
     phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
     password = serializers.CharField(min_length=8, write_only=True)
+
+    def validate_password(self, value):
+        validate_password(value)
+        return value
 
     def validate_email(self, value):
         value = value.strip().lower()

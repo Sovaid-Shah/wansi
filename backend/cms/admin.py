@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Campaign, Coupon, Lookbook, Page
+from .models import Campaign, Coupon, Lookbook, Page, Subscriber
 
 
 @admin.register(Page)
@@ -24,3 +24,9 @@ class LookbookAdmin(admin.ModelAdmin):
 @admin.register(Coupon)
 class CouponAdmin(admin.ModelAdmin):
     list_display = ("code", "percent_off", "amount_off", "min_subtotal", "times_used", "usage_limit", "is_active")
+
+
+@admin.register(Subscriber)
+class SubscriberAdmin(admin.ModelAdmin):
+    list_display = ("email", "created_at")
+    search_fields = ("email",)

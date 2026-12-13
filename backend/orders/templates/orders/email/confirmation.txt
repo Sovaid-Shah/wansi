@@ -1,0 +1,21 @@
+{% autoescape off %}Thank you, {{ order.customer_name }}. We have your order.
+
+Order number: {{ order.order_number }}
+Payment: cash on delivery. Pay the courier when the parcel arrives.
+
+{% for i in items %}{{ i.title }}{% if i.size %} / {{ i.size }}{% endif %}{% if i.color %} / {{ i.color }}{% endif %} x {{ i.quantity }}: PKR {{ i.line_total }}
+{% endfor %}
+Subtotal: PKR {{ order.subtotal }}{% if order.discount %}
+Discount: -PKR {{ order.discount }}{% endif %}
+Delivery: PKR {{ order.shipping_fee }}
+Total to pay on delivery: PKR {{ order.total }}
+
+Delivering to:
+{{ order.customer_name }}
+{{ order.address_line }}{% if order.area %}, {{ order.area }}{% endif %}
+{{ order.city }}
+
+Track this order with your order number and the phone number you gave us: {{ track_url }}
+
+{{ store }}
+{% endautoescape %}

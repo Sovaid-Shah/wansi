@@ -2,8 +2,11 @@ from django.contrib.auth import authenticate, get_user_model
 from rest_framework import generics, permissions, status
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from config.auth import token_expired
+from config.throttles import LoginIdentThrottle
 from orders.models import Order
 from orders.serializers import OrderSerializer
 
@@ -26,11 +29,17 @@ def _profile(user):
 
 def _auth_payload(user):
     token, _ = Token.objects.get_or_create(user=user)
+    if token_expired(token):
+        token.delete()
+        token = Token.objects.create(user=user)
     return {"token": token.key, "user": MeSerializer(user).data}
 
 
 class RegisterView(APIView):
     permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "register"
 
     def post(self, request):
         ser = RegisterSerializer(data=request.data)
@@ -43,6 +52,9 @@ class RegisterView(APIView):
 
 class LoginView(APIView):
     permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle, LoginIdentThrottle]
+    throttle_scope = "login"
 
     def post(self, request):
         ser = LoginSerializer(data=request.data)

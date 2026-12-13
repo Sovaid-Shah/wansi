@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><body style="font-family:Helvetica,Arial,sans-serif;color:#1F1A1D;font-size:14px;line-height:1.5;">
+<h2 style="margin:0 0 12px;">New COD order {{ order.order_number }}: PKR {{ order.total }}</h2>
+<p style="margin:0 0 12px;"><strong>{{ order.customer_name }}</strong><br>Phone: {{ order.customer_phone }}{% if order.customer_email %}<br>Email: {{ order.customer_email }}{% endif %}<br>{{ order.address_line }}{% if order.area %}, {{ order.area }}{% endif %}, {{ order.city }}{% if order.notes %}<br>Notes: {{ order.notes }}{% endif %}</p>
+<table cellpadding="6" cellspacing="0" style="border-collapse:collapse;border:1px solid #E8DFD6;">
+{% for i in items %}<tr><td style="border:1px solid #E8DFD6;">{{ i.sku }}</td><td style="border:1px solid #E8DFD6;">{{ i.title }}{% if i.size %} / {{ i.size }}{% endif %}</td><td style="border:1px solid #E8DFD6;">&times; {{ i.quantity }}</td><td style="border:1px solid #E8DFD6;" align="right">PKR {{ i.line_total }}</td></tr>{% endfor %}
+</table>
+<p style="margin:12px 0 0;">Subtotal PKR {{ order.subtotal }}{% if order.coupon_code %}, coupon {{ order.coupon_code }} -PKR {{ order.discount }}{% endif %}, delivery PKR {{ order.shipping_fee }}.</p>
+</body></html>

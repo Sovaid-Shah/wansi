@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Campaign, Coupon, Lookbook, Page
+from .models import Campaign, Coupon, Lookbook, Page, Subscriber
 
 
 class PageSerializer(serializers.ModelSerializer):
@@ -34,3 +34,12 @@ class CouponSerializer(serializers.ModelSerializer):
     class Meta:
         model = Coupon
         fields = ("code", "percent_off", "amount_off", "is_active")
+
+
+class SubscribeSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+
+    def save(self, **kwargs):
+        # Re-subscribing is not an error: answer the same either way.
+        sub, created = Subscriber.objects.get_or_create(email=self.validated_data["email"].strip().lower())
+        return sub, created

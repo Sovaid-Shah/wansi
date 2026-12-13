@@ -1,0 +1,12 @@
+{% autoescape off %}New COD order {{ order.order_number }}: PKR {{ order.total }}
+
+Customer: {{ order.customer_name }}
+Phone: {{ order.customer_phone }}{% if order.customer_email %}
+Email: {{ order.customer_email }}{% endif %}
+Address: {{ order.address_line }}{% if order.area %}, {{ order.area }}{% endif %}, {{ order.city }}{% if order.notes %}
+Notes: {{ order.notes }}{% endif %}
+
+{% for i in items %}{{ i.sku }} {{ i.title }}{% if i.size %} / {{ i.size }}{% endif %} x {{ i.quantity }}: PKR {{ i.line_total }}
+{% endfor %}
+Subtotal PKR {{ order.subtotal }}{% if order.coupon_code %}, coupon {{ order.coupon_code }} -PKR {{ order.discount }}{% endif %}, delivery PKR {{ order.shipping_fee }}.
+{% endautoescape %}

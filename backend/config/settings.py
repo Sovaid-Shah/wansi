@@ -2,13 +2,17 @@ from pathlib import Path
 import os
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 import config.env  # noqa: F401 — Neon DATABASE_URL + AWS_* from repo .env.local
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "wansi-dev-only-change-me")
+_DEV_SECRET = "wansi-dev-only-change-me"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", _DEV_SECRET)
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+if not DEBUG and SECRET_KEY == _DEV_SECRET:
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY when DJANGO_DEBUG=0.")
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.environ.get(
@@ -135,10 +139,15 @@ CSRF_TRUSTED_ORIGINS = [
     for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
     if o.strip()
 ]
+X_FRAME_OPTIONS = "DENY"
+SECURE_REFERRER_POLICY = "same-origin"
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
 
 REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": [
@@ -152,13 +161,46 @@ REST_FRAMEWORK = {
     # Token auth only: storefront + admin panel send "Authorization: Token <key>".
     # Avoids CSRF coupling with the Next.js proxy. Django /admin keeps its own sessions.
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.TokenAuthentication",
+        "config.auth.ExpiringTokenAuthentication",
     ],
+    # Only views that opt in (throttle_scope) are throttled. The storefront's server-side
+    # renders share one IP, so a global anonymous limit would throttle the whole site.
+    "DEFAULT_THROTTLE_RATES": {
+        "newsletter": "10/hour",
+        "login": "10/min",
+        "login_account": "10/hour",
+        "register": "5/hour",
+        "checkout": "15/hour",
+        "coupon": "30/hour",
+        "track": "20/hour",
+        "order_detail": "60/hour",
+    },
 }
+# Browser -> Vercel (Next rewrite) -> Render -> gunicorn: the real client is the 2nd address from
+# the right of X-Forwarded-For. Wrong value = every visitor shares one throttle bucket or can spoof
+# the header, so verify against a live request after deploy.
+_proxies = os.environ.get("THROTTLE_NUM_PROXIES", "" if DEBUG else "2")
+if _proxies:
+    REST_FRAMEWORK["NUM_PROXIES"] = int(_proxies)
+
+TOKEN_TTL_DAYS = int(os.environ.get("TOKEN_TTL_DAYS", "30"))
 
 LOW_STOCK_THRESHOLD = int(os.environ.get("WANSI_LOW_STOCK", "3"))
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+if os.environ.get("EMAIL_HOST"):
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ["EMAIL_HOST"]
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+    EMAIL_TIMEOUT = 8  # checkout waits on this, so keep it short
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# Staff inboxes that get a copy of every new order. Empty means customer email only.
+ORDER_NOTIFY_EMAILS = [e.strip() for e in os.environ.get("ORDER_NOTIFY_EMAILS", "").split(",") if e.strip()]
+STORE_NAME = "Wansi"
+SITE_URL = os.environ.get("SITE_URL", "https://wansi.pk").rstrip("/")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "care@wansi.pk")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 

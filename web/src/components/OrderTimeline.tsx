@@ -8,7 +8,7 @@ const COPY: Record<string, string> = {
   confirmed: "Confirmed by our team",
   packed: "Packed and ready for the courier",
   shipped: "On its way to you",
-  delivered: "Delivered — enjoy!",
+  delivered: "Delivered. Enjoy!",
 };
 
 export function OrderTimeline({ status, events }: { status: string; events: OrderEvent[] }) {

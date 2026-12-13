@@ -8,6 +8,10 @@ const PAGE_PATHS: Record<string, string> = {
   shipping: "/shipping",
   returns: "/returns",
   about: "/about",
+  faq: "/faq",
+  contact: "/contact",
+  privacy: "/privacy",
+  terms: "/terms",
 };
 
 function pagePath(slug: string) {
@@ -35,6 +39,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/shipping",
     "/returns",
     "/size-guide",
+    "/faq",
+    "/contact",
+    "/privacy",
+    "/terms",
     "/guides/unstitched-vs-pret",
   ].map((path) => ({
     url: `${SITE_URL}${path || "/"}`,

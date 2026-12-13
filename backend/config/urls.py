@@ -18,6 +18,7 @@ from cms.views import (
     LookbookListView,
     PageDetailView,
     SitemapDataView,
+    SubscribeView,
 )
 from customers.views import (
     AddressDetailView,
@@ -56,6 +57,7 @@ api = [
     path("shipping/quote/", ShippingQuoteView.as_view()),
     path("pages/<slug:slug>/", PageDetailView.as_view()),
     path("campaigns/", CampaignListView.as_view()),
+    path("newsletter/", SubscribeView.as_view()),
     path("lookbooks/", LookbookListView.as_view()),
     path("lookbooks/<slug:slug>/", LookbookDetailView.as_view()),
     path("sitemap-data/", SitemapDataView.as_view()),

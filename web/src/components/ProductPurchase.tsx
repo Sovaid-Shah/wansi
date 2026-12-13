@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Variant } from "@/lib/api";
 import { useShop } from "@/lib/shop";
+import { DeliveryEstimate } from "./DeliveryEstimate";
 import { Icon } from "./Icon";
 import { Price } from "./Price";
 import { QtyStepper } from "./QtyStepper";
@@ -32,6 +33,17 @@ export function ProductPurchase({ slug, title, variants }: { slug: string; title
   const soldOut = selected ? selected.stock <= 0 : !anyStock;
   const lowStock = selected && selected.stock > 0 && selected.stock <= 3;
   const wished = isWished(slug);
+
+  // The sticky mobile bar only shows once the main button has scrolled out of view.
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const [ctaVisible, setCtaVisible] = useState(true);
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([entry]) => setCtaVisible(entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const onAdd = async () => {
     if (!selected) {
@@ -85,7 +97,7 @@ export function ProductPurchase({ slug, title, variants }: { slug: string; title
       )}
 
       {forColor.some((v) => v.size) && (
-        <fieldset>
+        <fieldset id="size-picker">
           <div className="mb-3 flex items-center justify-between">
             <legend className="eyebrow text-ink-soft">
               Size{size && <>: <span className="normal-case tracking-normal text-ink">{size}</span></>}
@@ -104,7 +116,7 @@ export function ProductPurchase({ slug, title, variants }: { slug: string; title
                     setMessage(null);
                   }}
                   aria-pressed={v.size === size}
-                  aria-label={`${v.size}${out ? " — sold out" : ""}`}
+                  aria-label={`${v.size}${out ? ", sold out" : ""}`}
                   className={`relative h-12 min-w-14 cursor-pointer border px-4 text-[14px] transition ${
                     v.size === size ? "border-ink bg-ink text-white" : "border-line-strong hover:border-ink"
                   } ${out ? "text-ink-faint" : ""}`}
@@ -123,7 +135,7 @@ export function ProductPurchase({ slug, title, variants }: { slug: string; title
         </fieldset>
       )}
 
-      <div className="flex gap-3">
+      <div ref={ctaRef} className="flex gap-3">
         <QtyStepper value={qty} onChange={setQty} max={Math.max(1, Math.min(10, selected?.stock ?? 1))} label={title} />
         <button
           type="button"
@@ -155,9 +167,11 @@ export function ProductPurchase({ slug, title, variants }: { slug: string; title
         </p>
       )}
 
+      <DeliveryEstimate />
+
       <ul className="space-y-3 border-y border-line py-5 text-[13px] text-ink-soft">
         <li className="flex items-center gap-3">
-          <Icon name="cash" size={18} className="text-plum" /> Cash on delivery — pay when it arrives
+          <Icon name="cash" size={18} className="text-plum" /> Cash on delivery: pay when it arrives
         </li>
         <li className="flex items-center gap-3">
           <Icon name="truck" size={18} className="text-plum" /> Delivered in 2–5 working days, free over Rs. 5,000
@@ -166,6 +180,25 @@ export function ProductPurchase({ slug, title, variants }: { slug: string; title
           <Icon name="refresh" size={18} className="text-plum" /> 7-day exchange on unworn pieces with tags
         </li>
       </ul>
+      {!ctaVisible && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-ivory/95 px-4 py-3 backdrop-blur lg:hidden">
+          <div className="min-w-0 flex-1">
+            <p className="product-name truncate text-ink">{title}</p>
+            <Price price={selected?.price ?? firstInStock?.price ?? null} compare={selected?.compare_at_price ?? firstInStock?.compare_at_price} />
+          </div>
+          <button
+            type="button"
+            disabled={pending || soldOut}
+            onClick={() => {
+              if (needsSize) document.getElementById("size-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+              else onAdd();
+            }}
+            className="btn btn-primary shrink-0"
+          >
+            {soldOut ? "Sold out" : pending ? "Adding" : needsSize ? "Choose a size" : "Add to bag"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

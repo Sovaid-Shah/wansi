@@ -231,7 +231,7 @@ function MyOrders() {
     return (
       <div className="border border-line p-10 text-center">
         <p className="font-display text-2xl">No orders yet</p>
-        <p className="mt-2 text-ink-soft">Orders placed while signed in — or with your account email — show up here.</p>
+        <p className="mt-2 text-ink-soft">Orders placed while signed in, or with your account email, show up here.</p>
         <Link href="/shop" className="btn btn-primary mt-6">
           Start shopping
         </Link>

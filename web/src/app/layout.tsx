@@ -47,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="dns-prefetch" href="https://storage.c-8.us-east-2.aws.neon.tech" />
         <link rel="preload" as="style" href={FONT_CSS} />
         {/* media=print + inline onload: non-blocking without Client Component onLoad props */}
-        <link id="wansi-fonts" rel="stylesheet" href={FONT_CSS} media="print" />
+        <link id="wansi-fonts" rel="stylesheet" href={FONT_CSS} media="print" suppressHydrationWarning />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){var l=document.getElementById('wansi-fonts');if(l){l.onload=function(){l.media='all'};l.media='all'}})();`,

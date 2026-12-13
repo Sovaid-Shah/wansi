@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<body style="margin:0;background:#FBF8F4;font-family:Helvetica,Arial,sans-serif;color:#1F1A1D;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #E8DFD6;">
+      <tr><td style="background:#4A1942;color:#ffffff;padding:20px 28px;font-size:20px;letter-spacing:4px;">{{ store|upper }}</td></tr>
+      <tr><td style="padding:28px;">
+        <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">Thank you, {{ order.customer_name }}.</h1>
+        <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">We have your order <strong>{{ order.order_number }}</strong>. Pay the courier in cash when the parcel arrives.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid #E8DFD6;">
+          {% for i in items %}<tr>
+            <td style="padding:10px 0;border-bottom:1px solid #E8DFD6;">{{ i.title }}<br><span style="color:#5E5459;">{% if i.size %}{{ i.size }}{% endif %}{% if i.size and i.color %}, {% endif %}{% if i.color %}{{ i.color }}{% endif %} &times; {{ i.quantity }}</span></td>
+            <td align="right" style="padding:10px 0;border-bottom:1px solid #E8DFD6;white-space:nowrap;">PKR {{ i.line_total }}</td>
+          </tr>{% endfor %}
+          <tr><td style="padding:10px 0 0;color:#5E5459;">Subtotal</td><td align="right" style="padding:10px 0 0;">PKR {{ order.subtotal }}</td></tr>
+          {% if order.discount %}<tr><td style="padding:4px 0 0;color:#5E5459;">Discount</td><td align="right" style="padding:4px 0 0;">-PKR {{ order.discount }}</td></tr>{% endif %}
+          <tr><td style="padding:4px 0 0;color:#5E5459;">Delivery</td><td align="right" style="padding:4px 0 0;">PKR {{ order.shipping_fee }}</td></tr>
+          <tr><td style="padding:12px 0 0;font-weight:600;">Total to pay on delivery</td><td align="right" style="padding:12px 0 0;font-weight:600;">PKR {{ order.total }}</td></tr>
+        </table>
+        <p style="margin:24px 0 4px;font-size:13px;color:#5E5459;">Delivering to</p>
+        <p style="margin:0;font-size:14px;line-height:1.5;">{{ order.customer_name }}<br>{{ order.address_line }}{% if order.area %}, {{ order.area }}{% endif %}<br>{{ order.city }}</p>
+        <p style="margin:24px 0 0;font-size:14px;line-height:1.5;"><a href="{{ track_url }}" style="color:#4A1942;">Track this order</a> with your order number and the phone number you gave us.</p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body>
+</html>

@@ -77,12 +77,12 @@ export function ProductCard({
             {product.in_stock ? "View piece" : "View details"}
           </span>
         </div>
-        <div className="mt-3 space-y-1 px-0.5">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-ink-faint">
+        <div className="mt-3 space-y-1.5">
+          <h3 className="product-name font-sans text-ink">{product.title}</h3>
+          <p className="text-[12px] capitalize text-ink-faint">
             {product.fabric}
-            {product.piece_count ? ` · ${product.piece_count} pc` : ""}
+            {product.piece_count ? `, ${product.piece_count} piece` : ""}
           </p>
-          <h3 className="font-sans text-[14px] font-normal leading-snug text-ink">{product.title}</h3>
           <Price price={product.price} compare={product.compare_at_price} />
           {product.colors.length > 0 && (
             <div className="flex gap-1.5 pt-1" aria-label={`Colours: ${product.colors.map((c) => c.name).join(", ")}`}>

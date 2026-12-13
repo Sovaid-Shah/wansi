@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Facets, Listing } from "@/lib/api";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -20,6 +21,7 @@ export function ListingView({
   title,
   intro,
   description,
+  cover,
   crumbs,
   listing,
   facets,
@@ -29,6 +31,7 @@ export function ListingView({
   title: string;
   intro?: string;
   description?: string;
+  cover?: string | null;
   crumbs: { label: string; href?: string }[];
   listing: Listing;
   facets: Facets;
@@ -45,14 +48,26 @@ export function ListingView({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 md:px-8">
+    <div>
+      {cover ? (
+        <header className="relative flex min-h-[300px] items-end overflow-hidden bg-plum-deep text-white md:min-h-[420px]">
+          <Image src={cover} alt="" fill priority quality={70} sizes="100vw" className="object-cover object-top" />
+          <div className="absolute inset-0 bg-gradient-to-t from-plum-deep/85 via-ink/20 to-ink/10" />
+          <div className="relative mx-auto w-full max-w-[1600px] px-4 pb-10 md:px-8 md:pb-14">
+            <h1 className="text-[48px] leading-none md:text-[80px]">{title}</h1>
+            {intro && <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-white/85">{intro}</p>}
+          </div>
+        </header>
+      ) : (
+        <header className="mx-auto max-w-[1600px] px-4 pt-10 md:px-8 md:pt-14">
+          <h1 className="text-[44px] leading-none md:text-[64px]">{title}</h1>
+          {intro && <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-soft">{intro}</p>}
+        </header>
+      )}
+      <div className="mx-auto max-w-[1600px] px-4 pb-24 pt-6 md:px-8">
       <Breadcrumbs items={crumbs} />
-      <header className="mx-auto mt-8 max-w-2xl text-center">
-        <h1 className="text-[42px] md:text-[56px]">{title}</h1>
-        {intro && <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{intro}</p>}
-      </header>
 
-      <div className="sticky top-16 z-20 -mx-4 mt-10 flex items-center justify-between gap-4 border-y border-line bg-ivory/95 px-4 py-2 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
+      <div className="sticky top-16 z-20 -mx-4 mt-6 flex items-center justify-between gap-4 border-y border-line bg-ivory/95 px-4 py-2 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
         <MobileFilterButton facets={facets} basePath={basePath} params={params} />
         <p className="hidden text-[13px] text-ink-soft md:block" aria-live="polite">
           {listing.count} {listing.count === 1 ? "piece" : "pieces"}
@@ -80,7 +95,7 @@ export function ListingView({
               </div>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 xl:grid-cols-4">
               {listing.results.map((p, i) => (
                 <li key={p.id}>
                   <ProductCard product={p} priority={i < 3} sizes="(max-width:768px) 50vw, (max-width:1280px) 30vw, 300px" />
@@ -122,6 +137,7 @@ export function ListingView({
             </div>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

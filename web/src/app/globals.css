@@ -108,6 +108,11 @@ h3,
   outline: 2px solid var(--plum);
   outline-offset: 2px;
 }
+/* Plum rings vanish on plum or photo backgrounds: switch to ivory there. */
+footer :focus-visible,
+[data-dark] :focus-visible {
+  outline-color: var(--ivory);
+}
 
 /* Small uppercase label used for nav, eyebrows and buttons */
 .eyebrow {
@@ -219,20 +224,28 @@ h3,
   background-size: 100% 1px;
 }
 
-/* Gold hairline ornament used under section titles */
-.ornament {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: var(--gold);
+/*
+ * Identity motif: the flute-shaped pill from the Wansi wordmark's "i".
+ * Marks section starts and the active slide, so the logo's one distinctive
+ * shape repeats through the page instead of generic ornaments.
+ */
+.pill-mark {
+  display: inline-block;
+  width: 6px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--plum);
+  vertical-align: -3px;
 }
-.ornament::before,
-.ornament::after {
-  content: "";
-  height: 1px;
-  width: 36px;
-  background: currentColor;
+
+/* Product copy: names set small and tracked, prices quiet (gallery-first cards) */
+.product-name {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.5;
 }
 
 .no-scrollbar {

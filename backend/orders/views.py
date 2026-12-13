@@ -1,7 +1,9 @@
 import uuid
 
+from django.conf import settings
 from rest_framework import status
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import CartItem, Order
@@ -28,12 +30,19 @@ def _cart_key_from_request(request):
     return request.COOKIES.get(CART_COOKIE) or request.headers.get("X-Cart-Key")
 
 
+def _set_cart_cookie(response, cart):
+    # The cart key is a bearer secret for the cart: keep it away from page scripts.
+    response.set_cookie(
+        CART_COOKIE, cart.cart_key, max_age=60 * 60 * 24 * 30, samesite="Lax", httponly=True, secure=not settings.DEBUG
+    )
+
+
 class CartView(APIView):
     def get(self, request):
         key = _cart_key_from_request(request) or str(uuid.uuid4())
         cart = get_or_create_cart(key)
         response = Response(CartSerializer(cart).data)
-        response.set_cookie(CART_COOKIE, cart.cart_key, max_age=60 * 60 * 24 * 30, samesite="Lax")
+        _set_cart_cookie(response, cart)
         return response
 
     def post(self, request):
@@ -43,7 +52,7 @@ class CartView(APIView):
         ser.is_valid(raise_exception=True)
         add_to_cart(cart, ser.validated_data["variant_id"], ser.validated_data["quantity"])
         response = Response(CartSerializer(cart).data, status=status.HTTP_201_CREATED)
-        response.set_cookie(CART_COOKIE, cart.cart_key, max_age=60 * 60 * 24 * 30, samesite="Lax")
+        _set_cart_cookie(response, cart)
         return response
 
 
@@ -90,6 +99,9 @@ class CartItemDetailView(APIView):
 
 
 class CheckoutView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "checkout"
+
     def post(self, request):
         key = _cart_key_from_request(request)
         if not key:
@@ -119,6 +131,9 @@ class CheckoutView(APIView):
 
 
 class OrderDetailView(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "order_detail"
+
     def get(self, request, order_number):
         try:
             order = Order.objects.prefetch_related(
@@ -159,6 +174,9 @@ class ShippingQuoteView(APIView):
 class CouponCheckView(APIView):
     """POST {code} → discount against the current cart subtotal."""
 
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "coupon"
+
     def post(self, request):
         key = _cart_key_from_request(request)
         subtotal = cart_subtotal(get_or_create_cart(key)) if key else 0
@@ -172,6 +190,9 @@ class CouponCheckView(APIView):
 
 class TrackOrderView(APIView):
     """Public lookup: order number + the phone used at checkout."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "track"
 
     def get(self, request):
         number = request.query_params.get("order_number", "").strip().upper()

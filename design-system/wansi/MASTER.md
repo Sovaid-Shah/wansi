@@ -3,8 +3,10 @@
 > Source of truth for the storefront and admin panel. Implemented in `web/src/app/globals.css`.
 > Page files in `pages/` only list deviations; today there are none beyond what's noted there.
 
-**Updated:** 2026-11-26 (Pakistani women's-wear redesign)
+**Updated:** 2026-12-13 (full-bleed gallery redesign)
 **Direction:** Editorial, calm, product-first — the feel of a Pakistani women's fashion house: ivory pages, a single deep plum taken from the logo, serif headlines, thin uppercase navigation, big portrait imagery. Inspired by the category leaders, not copied from any of them.
+
+**Dials:** ENERGY 2 / RHYTHM 3 / MOTION 2. Gallery language borrowed from the category (edge-to-edge imagery, header floating over the hero, gutterless image tiles). Wansi's own voice stays: Cormorant serif headlines, plum + ivory, and the logo pill as the one repeated motif.
 
 ---
 
@@ -57,14 +59,21 @@ Rules: one accent (plum) per view; gold is decoration, never a button. Product i
 
 - Buttons: `.btn` + `.btn-primary | .btn-dark | .btn-outline | .btn-light | .btn-ghost-light` — square corners, 48px tall (40px in admin).
 - Inputs: `.field` + `.field-label` — square, 48px, plum focus ring, `aria-invalid` turns the border red.
-- Section title: `<SectionTitle eyebrow title subtitle />` with the gold diamond ornament.
+- Section title: `<SectionTitle title subtitle align action />`, left-aligned with the pill marker (centre only for single statements).
+- Product name: `.product-name` (Jost 12px, uppercase, 0.1em). Never the serif.
+- Hero: `<HeroCarousel slides />`, cross-fade, pause button, off under reduced motion, hover/focus pauses.
+- PDP extras: city delivery estimate (uses the checkout shipping quote), sticky mobile add-to-bag bar, share, recently viewed (slug/title/image only, no stored prices).
+- Newsletter: footer form posts to `/api/v1/newsletter/` (idempotent, 10/hour per client).
 - Icons: `components/Icon.tsx` — single thin-line set (1.5 stroke). No emoji.
 - Product card: 3:4 image, hover swaps to the second photo, wishlist heart, sale/sold-out tags, fabric · pieces eyebrow, colour dots.
 
 ## Layout & motion
 
 - Max width 1280px (`max-w-7xl`), 16px gutters mobile / 32px desktop. Section rhythm 80–96px.
-- Header: plum announcement bar → centred logo with search left, account/wishlist/bag right → uppercase nav row with mega menus (desktop) / slide-in drawer (mobile). Shrinks on scroll.
+- Header: slim plum announcement bar, then ONE row: nav left (xl+, mega menus) or hamburger drawer, logo centred, search/account/wishlist/bag right. On the home page it floats transparent over the hero (ivory logo, white icons, ink scrim for contrast) and turns solid ivory after 24px of scroll; elsewhere it is solid and sticky.
+- Home rhythm: full-viewport hero carousel → gutterless category tiles → left-aligned New arrivals with tabs → two mirrored editorial bands → sale rail → oversized fabric links → lookbook → service strip → footer with newsletter. Adjacent sections never repeat a composition.
+- Collection pages: cover-image banner with the title bottom-left, sticky filter bar, 4-up grid at xl.
+- Identity motif: `.pill-mark` (the wordmark's flute pill) starts left-aligned section titles; the hero's slide markers are pills too. No diamonds, no ornaments.
 - Motion: 200–320ms `cubic-bezier(.22,1,.36,1)`; fades, slide-in drawers, slow 700ms image zoom on hover. Everything collapses under `prefers-reduced-motion`.
 
 ## Admin panel
@@ -73,6 +82,7 @@ Same tokens, denser: plum-deep sidebar with ivory logo, `#F7F4EF` canvas, white 
 
 ## Anti-patterns
 
+- Em dashes in any text; generic CTAs (Shop now, Explore); invented stats, reviews or social links.
 - Rounded "SaaS" cards, drop-shadow stacks, gradients on UI chrome, purple-to-pink gradients.
 - Competitor names, logos or copy in anything public.
 - Placeholder-only labels, colour-only status, hover-only actions on touch.

@@ -3,7 +3,7 @@ import { ListingView, pickFilters } from "@/components/ListingView";
 import { getFacets, getProducts } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "New In — Women's Clothing",
+  title: "New In, Women's Clothing",
   description: "Everything new at Wansi: ready to wear, unstitched and accessories. Cash on delivery across Pakistan.",
   alternates: { canonical: "/shop" },
 };
@@ -19,7 +19,7 @@ export default async function ShopPage({ searchParams }: Props) {
   return (
     <ListingView
       title="New In"
-      intro="The latest from Wansi — pret, unstitched sets and finishing pieces, newest first."
+      intro="The latest from Wansi: pret, unstitched sets and finishing pieces, newest first."
       crumbs={[{ label: "New in" }]}
       listing={listing}
       facets={facets}

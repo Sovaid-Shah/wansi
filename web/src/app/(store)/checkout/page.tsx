@@ -8,25 +8,9 @@ import { Icon } from "@/components/Icon";
 import { useAuth } from "@/lib/auth";
 import { checkCoupon, checkout, quoteShipping } from "@/lib/cart";
 import { api } from "@/lib/client";
-import { formatPkr, isValidPkPhone } from "@/lib/format";
+import { CITIES, formatPkr, isValidPkPhone } from "@/lib/format";
 import { useShop } from "@/lib/shop";
 
-const CITIES = [
-  "Karachi",
-  "Lahore",
-  "Islamabad",
-  "Rawalpindi",
-  "Faisalabad",
-  "Multan",
-  "Peshawar",
-  "Quetta",
-  "Sialkot",
-  "Gujranwala",
-  "Hyderabad",
-  "Bahawalpur",
-  "Sargodha",
-  "Abbottabad",
-];
 
 type Address = { id: number; label: string; line: string; city: string; area: string; is_default: boolean };
 type Errors = Partial<Record<"customer_name" | "customer_phone" | "customer_email" | "address_line" | "city", string>>;
@@ -115,7 +99,7 @@ export default function CheckoutPage() {
     try {
       const res = await checkCoupon(couponInput.trim());
       setCoupon({ code: res.code, discount: res.discount });
-      setCouponMsg(`${res.code} applied — you save ${formatPkr(res.discount)}`);
+      setCouponMsg(`${res.code} applied, you save ${formatPkr(res.discount)}`);
     } catch (e) {
       setCoupon(null);
       setCouponMsg(e instanceof Error ? e.message : "That code didn’t work");
@@ -189,7 +173,7 @@ export default function CheckoutPage() {
           <Link href="/account?next=/checkout" className="text-plum underline underline-offset-4">
             Sign in
           </Link>{" "}
-          for faster checkout — or continue as a guest.
+          for faster checkout, or continue as a guest.
         </p>
       )}
 
@@ -317,7 +301,7 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        <aside className="h-fit bg-paper p-6 lg:sticky lg:top-36" aria-label="Order summary">
+        <aside className="h-fit bg-paper p-6 lg:sticky lg:top-24" aria-label="Order summary">
           <h2 className="text-2xl">Your order</h2>
           <ul className="mt-5 max-h-72 divide-y divide-line overflow-y-auto">
             {cart?.items.map((item) => (
@@ -368,7 +352,7 @@ export default function CheckoutPage() {
             )}
             <div className="flex justify-between">
               <dt className="text-ink-soft">Delivery {form.city ? `to ${form.city}` : ""}</dt>
-              <dd>{quote ? (Number(quote.shipping_fee) === 0 ? <span className="text-success">Free</span> : formatPkr(quote.shipping_fee)) : "—"}</dd>
+              <dd>{quote ? (Number(quote.shipping_fee) === 0 ? <span className="text-success">Free</span> : formatPkr(quote.shipping_fee)) : "Choose a city"}</dd>
             </div>
           </dl>
           <div className="mt-5 flex items-baseline justify-between border-t border-line pt-5">

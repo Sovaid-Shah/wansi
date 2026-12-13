@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListingView, pickFilters } from "@/components/ListingView";
 import { getCollection, getCollectionProducts, getFacets } from "@/lib/api";
+import { stripBrand } from "@/lib/site";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const c = await getCollection(slug);
     return {
-      title: c.seo_title || c.title,
+      title: stripBrand(c.seo_title || c.title),
       description: c.seo_description || c.intro,
       alternates: { canonical: `/collections/${slug}` },
     };
@@ -36,6 +37,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
       title={collection.title}
       intro={collection.intro}
       description={collection.description}
+      cover={collection.cover_image}
       crumbs={[{ label: collection.title }]}
       listing={listing}
       facets={facets}

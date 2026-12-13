@@ -1,14 +1,13 @@
 import uuid
 from decimal import Decimal
 
-from django.core.mail import send_mail
 from django.db import transaction
-from django.conf import settings
 from rest_framework.exceptions import ValidationError
 
 from catalog.models import Variant
 from inventory.services import decrement_stock, restore_stock
 from shipping.models import ShippingZone
+from .emails import send_order_emails
 from .models import Cart, CartItem, Order, OrderEvent, OrderItem
 
 
@@ -131,16 +130,7 @@ def place_cod_order(*, cart: Cart, payload: dict, idempotency_key: str, user=Non
 
         type(coupon).objects.filter(pk=coupon.pk).update(times_used=F("times_used") + 1)
 
-    try:
-        send_mail(
-            subject=f"Wansi order {order.order_number}",
-            message=f"Thanks {order.customer_name}. Total PKR {order.total}. COD.",
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[order.customer_email] if order.customer_email else [],
-            fail_silently=True,
-        )
-    except Exception:
-        pass
+    transaction.on_commit(lambda: send_order_emails(order))
 
     return order
 

@@ -131,3 +131,16 @@ vercel --prod
 | Vercel | Hobby limits on bandwidth/builds |
 
 Paid later: Render always-on (~$7) when traffic matters.
+
+## Order emails and rate limiting (API env vars)
+
+| Variable | Purpose |
+| --- | --- |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | SMTP server. Without `EMAIL_HOST`, mail prints to the server log instead of sending. |
+| `DEFAULT_FROM_EMAIL` | Sender address. Must be allowed by your SMTP provider. |
+| `ORDER_NOTIFY_EMAILS` | Comma separated staff inboxes that get every new order. |
+| `SITE_URL` | Storefront origin used in the "Track this order" link. |
+| `THROTTLE_NUM_PROXIES` | Proxies between the browser and gunicorn (default `2`: Vercel then Render). Check a live request: if all visitors share one limit this is too low, if the limit can be dodged by sending `X-Forwarded-For` it is too high. |
+| `TOKEN_TTL_DAYS` | Login token lifetime (default 30). |
+
+The API refuses to start with `DJANGO_DEBUG=0` and no `DJANGO_SECRET_KEY`. Throttle counters live in process memory, so run one gunicorn worker or move `CACHES` to a shared backend before adding workers.

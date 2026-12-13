@@ -51,3 +51,21 @@ export function isValidPkPhone(raw: string) {
   const digits = raw.replace(/\D/g, "");
   return /^03\d{9}$/.test(digits) || /^923\d{9}$/.test(digits);
 }
+
+/** Cities offered in the checkout list and the PDP delivery estimator. */
+export const CITIES = [
+  "Karachi",
+  "Lahore",
+  "Islamabad",
+  "Rawalpindi",
+  "Faisalabad",
+  "Multan",
+  "Peshawar",
+  "Quetta",
+  "Sialkot",
+  "Gujranwala",
+  "Hyderabad",
+  "Bahawalpur",
+  "Sargodha",
+  "Abbottabad",
+];

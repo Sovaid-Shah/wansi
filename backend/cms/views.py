@@ -1,9 +1,10 @@
-from rest_framework import generics
+from rest_framework import generics, permissions, status
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Campaign, Lookbook, Page
-from .serializers import CampaignSerializer, LookbookSerializer, PageSerializer
+from .serializers import CampaignSerializer, LookbookSerializer, PageSerializer, SubscribeSerializer
 
 
 class PageDetailView(generics.RetrieveAPIView):
@@ -53,3 +54,18 @@ class SitemapDataView(APIView):
                 "lookbooks": lookbooks,
             }
         )
+
+
+class SubscribeView(APIView):
+    """Public newsletter sign-up. Idempotent and rate limited per client."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes: list = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "newsletter"
+
+    def post(self, request):
+        serializer = SubscribeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        _, created = serializer.save()
+        return Response({"ok": True}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)

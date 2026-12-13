@@ -54,7 +54,7 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
             <div key={img.id} className="relative aspect-[3/4] w-full shrink-0 snap-center bg-sand">
               <Image
                 src={img.image}
-                alt={img.alt || `${title} — image ${i + 1}`}
+                alt={img.alt || `${title}, image ${i + 1}`}
                 fill
                 priority={i === 0}
                 sizes="(max-width:1024px) 100vw, 55vw"

@@ -40,7 +40,7 @@ export default function CartPage() {
       <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-28 text-center">
         <Icon name="bag" size={44} strokeWidth={1} className="text-ink-faint" />
         <h1 className="mt-6 text-[42px]">Your bag is empty</h1>
-        <p className="mt-3 text-ink-soft">Save pieces to your bag as you browse — they’ll wait here.</p>
+        <p className="mt-3 text-ink-soft">Save pieces to your bag as you browse. They will wait here.</p>
         <div className="mt-8 flex gap-3">
           <Link href="/shop" className="btn btn-primary">
             Shop new in
@@ -100,7 +100,7 @@ export default function CartPage() {
           </Link>
         </div>
 
-        <aside className="h-fit bg-paper p-6 lg:sticky lg:top-36" aria-label="Order summary">
+        <aside className="h-fit bg-paper p-6 lg:sticky lg:top-24" aria-label="Order summary">
           <h2 className="text-2xl">Order summary</h2>
           <div className="mt-5">
             <FreeShippingBar subtotal={Number(cart.subtotal)} />
