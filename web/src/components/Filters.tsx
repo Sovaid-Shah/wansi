@@ -1,5 +1,6 @@
 "use client";
 
+import { Portal } from "./Portal";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Facets } from "@/lib/api";
@@ -250,6 +251,7 @@ export function MobileFilterButton(props: Props) {
         <Icon name="filter" size={18} /> Filter {count > 0 && `(${count})`}
       </button>
       {open && (
+        <Portal>
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Filters">
           <button type="button" aria-label="Close filters" className="animate-fade absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
           <div className="animate-slide-left absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col bg-ivory">
@@ -264,6 +266,7 @@ export function MobileFilterButton(props: Props) {
             </div>
           </div>
         </div>
+        </Portal>
       )}
     </>
   );

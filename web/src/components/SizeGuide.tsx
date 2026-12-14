@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { Icon } from "./Icon";
+import { Portal } from "./Portal";
 
 const CHART = [
   { size: "XS", bust: 32, waist: 26, hip: 34, length: 38 },
@@ -15,24 +16,24 @@ const CHART = [
 export function SizeChart() {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[420px] text-left text-[14px]">
+      <table className="w-full min-w-[300px] text-left text-[14px]">
         <caption className="sr-only">Body measurements in inches</caption>
         <thead>
-          <tr className="border-b border-ink text-[11px] uppercase tracking-[0.15em] text-ink-soft">
-            <th scope="col" className="py-3 pr-4 font-medium">Size</th>
-            <th scope="col" className="py-3 pr-4 font-medium">Bust</th>
-            <th scope="col" className="py-3 pr-4 font-medium">Waist</th>
-            <th scope="col" className="py-3 pr-4 font-medium">Hip</th>
+          <tr className="border-b border-ink text-[11px] uppercase tracking-[0.1em] text-ink-soft sm:tracking-[0.15em]">
+            <th scope="col" className="py-3 pr-3 font-medium">Size</th>
+            <th scope="col" className="py-3 pr-3 font-medium">Bust</th>
+            <th scope="col" className="py-3 pr-3 font-medium">Waist</th>
+            <th scope="col" className="py-3 pr-3 font-medium">Hip</th>
             <th scope="col" className="py-3 font-medium">Shirt length</th>
           </tr>
         </thead>
         <tbody className="tabular-nums">
           {CHART.map((r) => (
             <tr key={r.size} className="border-b border-line">
-              <th scope="row" className="py-3 pr-4 font-medium">{r.size}</th>
-              <td className="py-3 pr-4">{r.bust}″</td>
-              <td className="py-3 pr-4">{r.waist}″</td>
-              <td className="py-3 pr-4">{r.hip}″</td>
+              <th scope="row" className="py-3 pr-3 font-medium">{r.size}</th>
+              <td className="py-3 pr-3">{r.bust}″</td>
+              <td className="py-3 pr-3">{r.waist}″</td>
+              <td className="py-3 pr-3">{r.hip}″</td>
               <td className="py-3">{r.length}″</td>
             </tr>
           ))}
@@ -60,6 +61,7 @@ export function SizeGuideButton() {
         <Icon name="ruler" size={15} /> Size guide
       </button>
       {open && (
+        <Portal>
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Size guide">
           <button type="button" aria-label="Close size guide" className="animate-fade absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
           <div className="animate-slide-right absolute inset-y-0 right-0 w-full max-w-lg overflow-y-auto bg-ivory p-6 md:p-10">
@@ -76,6 +78,7 @@ export function SizeGuideButton() {
             {note && <p className="mt-6 whitespace-pre-line text-[14px] leading-relaxed text-ink-soft">{note}</p>}
           </div>
         </div>
+        </Portal>
       )}
     </>
   );

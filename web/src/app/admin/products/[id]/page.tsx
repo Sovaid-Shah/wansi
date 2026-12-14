@@ -161,7 +161,7 @@ export default function ProductEditor() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <Card title="Basics">
             <div className="grid gap-4">
